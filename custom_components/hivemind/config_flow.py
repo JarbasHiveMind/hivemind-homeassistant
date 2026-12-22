@@ -120,12 +120,13 @@ class HiveMindConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             # matched on the stored data, so entries made by any version count.
             # No unique id: an entry that has the old `host-key` one would be
             # replaced by a new entry for another port.
-            self._async_abort_entries_match(
-                {key: user_input[key] for key in ("host", "port", "access_key")}
-            )
+            server = {key: user_input[key] for key in ("host", "port", "access_key")}
+            self._async_abort_entries_match(server)
 
             error = await validate_connection(self.hass, user_input)
             if error is None:
+                # another flow can have added this server during the check
+                self._async_abort_entries_match(server)
                 return self.async_create_entry(
                     title=user_input.get("name", "HiveMind"), data=user_input
                 )

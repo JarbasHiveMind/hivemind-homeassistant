@@ -1,5 +1,6 @@
 """The HiveMind integration."""
 
+import asyncio
 import hashlib
 import logging
 import os
@@ -22,6 +23,7 @@ class HiveMindData:
     """Runtime data stored on the config entry."""
 
     bus: HiveMessageBusClient
+    reconnect: asyncio.Task | None = None
 
 
 type HiveMindConfigEntry = ConfigEntry[HiveMindData]
@@ -158,7 +160,10 @@ async def async_unload_entry(hass: HomeAssistant, entry: HiveMindConfigEntry) ->
     platforms = _platforms(entry.data.get("device_type", "voice_assistant"))
     unloaded = await hass.config_entries.async_unload_platforms(entry, platforms)
     if unloaded:
-        bus = entry.runtime_data.bus
+        data = entry.runtime_data
+        if data.reconnect:
+            data.reconnect.cancel()  # it must not start after the close
+        bus = data.bus
         await hass.async_add_executor_job(bus.close)
         hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
     return unloaded
