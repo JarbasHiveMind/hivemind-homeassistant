@@ -3,5 +3,5 @@
 pytest-homeassistant-custom-component
 hivemind_bus_client>=1.0.16a1
 ovos-bus-client
-ovos-utils
+ovos-utils>=0.15.4a1
 json_database

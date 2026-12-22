@@ -80,7 +80,9 @@ integration talks to it via `hivemind_bus_client`. Related repos:
   needed — with a one-line comment saying why. No upper caps unless a specific
   released version is genuinely broken (say which and why). The manifest
   pins `hivemind_bus_client>=1.0.16a1` this way — the v3 Noise line, whose
-  connect/handshake/bus-binding API this integration is written against.
+  connect/handshake/bus-binding API this integration is written against. It
+  also pins `ovos_utils>=0.15.4a1`: every older release caps `rich` below the
+  version of the Home Assistant image, and pip downgrades it.
 - **No lockfiles, ever.** Target the latest alphas (`--prerelease=allow`).
 - HA integration requirements live in `custom_components/hivemind/manifest.json`
   (installed by Home Assistant itself on load); test-only deps live in
