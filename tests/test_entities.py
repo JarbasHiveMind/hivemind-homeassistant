@@ -52,6 +52,8 @@ async def test_track_info_keeps_artist_and_album_separate(hass):
     attrs = hass.states.get(mp).attributes
     assert attrs.get("media_artist") == "The Artist"
     assert attrs.get("media_album_name") == "The Album"
+    # OVOS sends no album artist, so none is claimed (it used to be the title)
+    assert "media_album_artist" not in attrs
 
 
 async def test_player_state_maps_to_media_state(hass):
