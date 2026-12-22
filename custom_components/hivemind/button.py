@@ -7,6 +7,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from ovos_bus_client.message import Message
 
+from . import _connect
 from .entity import HiveMindEntity
 
 _LOGGER = logging.getLogger(__name__)
@@ -44,7 +45,10 @@ class HiveMindConnectionButton(HiveMindEntity, ButtonEntity):
         self.bus.connected_event.clear()
         self.bus.protocol = None
         self.bus.crypto_key = None
-        self.bus.connect(self.bus.internal_bus, site_id=self.bus.site_id)
+        try:
+            _connect(self.bus, site_id=self.bus.site_id, handshake_max_retries=0)
+        except RuntimeError:
+            _LOGGER.warning("No answer from HiveMind yet, will retry in background")
 
     @property
     def icon(self) -> str | None:

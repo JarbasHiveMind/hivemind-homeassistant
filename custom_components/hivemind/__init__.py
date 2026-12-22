@@ -109,10 +109,9 @@ def _connect(
     the entities, and keeps the pinned "default" session across reconnects.
 
     ``handshake_max_retries`` bounds the handshake wait ``connect()`` performs
-    internally. Runtime setup leaves it ``None`` (retry forever); the config
-    flow passes a small bound so a wrong password — which the hub answers by
-    closing the socket cleanly (v3 Noise) rather than tripping ``_auth_rejected``
-    — fails fast instead of reconnecting forever.
+    internally; ``None`` blocks the calling thread until the handshake, which
+    never comes while the server is away, not even after ``close()``. The wait
+    is not what reconnects: the client's own worker does that until it closes.
     """
     bus.connect(
         bus.internal_bus,
@@ -138,7 +137,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HiveMindConfigEntry) -> 
 
     async def _connect_later() -> None:
         try:
-            await hass.async_add_executor_job(_connect, bus)
+            await hass.async_add_executor_job(_connect, bus, None, 0)
             _LOGGER.info("Connected to HiveMind bus")
         except Exception as err:  # noqa: BLE001 - connect() retries internally
             _LOGGER.warning(
