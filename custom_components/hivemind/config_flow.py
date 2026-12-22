@@ -45,7 +45,7 @@ def _trim_pasted_fields(user_input: dict[str, Any]) -> dict[str, Any]:
     to see the difference. Trimming at the point of entry is what keeps the
     stored key the one the hub holds.
 
-    It runs before the unique id is built and before validation, so the
+    It runs before the duplicate check and before validation, so the
     duplicate guard and the identity file (which is keyed by the access key)
     both see the trimmed value.
     """
@@ -117,10 +117,12 @@ class HiveMindConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             user_input = _trim_pasted_fields(user_input)
-            await self.async_set_unique_id(
-                f"{user_input['host']}-{user_input['access_key']}"
+            # matched on the stored data, so entries made by any version count.
+            # No unique id: an entry that has the old `host-key` one would be
+            # replaced by a new entry for another port.
+            self._async_abort_entries_match(
+                {key: user_input[key] for key in ("host", "port", "access_key")}
             )
-            self._abort_if_unique_id_configured()
 
             error = await validate_connection(self.hass, user_input)
             if error is None:

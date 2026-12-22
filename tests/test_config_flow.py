@@ -121,6 +121,20 @@ async def test_pasted_fields_are_trimmed_before_they_are_stored(hass):
     assert seen and seen[0]["access_key"] == "key"
 
 
+async def test_two_servers_on_one_host_keep_their_own_entries(hass):
+    """The port is part of what names a server; an older entry stays as it is."""
+    old = MockConfigEntry(
+        domain="hivemind", data=USER_INPUT, unique_id="ws://127.0.0.1-key"
+    )
+    old.add_to_hass(hass)
+
+    result = await _submit(hass, user_input={**USER_INPUT, "port": 5679})
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    ports = [entry.data["port"] for entry in hass.config_entries.async_entries("hivemind")]
+    assert ports == [5678, 5679]
+
+
 async def test_password_is_not_trimmed(hass):
     """A password may legitimately end in a space; changing it is not ours to do."""
     result = await _submit(hass, user_input=PADDED_INPUT)
