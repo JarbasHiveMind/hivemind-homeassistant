@@ -7,7 +7,6 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from ovos_bus_client.message import Message
 
-from . import _connect
 from .entity import HiveMindEntity
 
 _LOGGER = logging.getLogger(__name__)
@@ -39,16 +38,14 @@ class HiveMindConnectionButton(HiveMindEntity, ButtonEntity):
         await self.hass.async_add_executor_job(self._reconnect)
 
     def _reconnect(self) -> None:
+        """Replace the socket and keep the bound protocol.
+
+        ``connect()`` again would bind a second protocol, and each one answers
+        the server's handshake messages.
+        """
         self.bus.close()
-        # close() does not reset these on older hivemind-bus-client versions
-        self.bus.handshake_event.clear()
-        self.bus.connected_event.clear()
-        self.bus.protocol = None
-        self.bus.crypto_key = None
-        try:
-            _connect(self.bus, site_id=self.bus.site_id, handshake_max_retries=0)
-        except RuntimeError:
-            _LOGGER.warning("No answer from HiveMind yet, will retry in background")
+        self.bus.client = self.bus.create_client()
+        self.bus.run_in_thread()
 
     @property
     def icon(self) -> str | None:

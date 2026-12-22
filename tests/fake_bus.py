@@ -50,6 +50,12 @@ class FakeHiveBus:
             self.handshake_event.set()
             self.connected_event.set()
 
+    def create_client(self) -> None:
+        return None
+
+    def run_in_thread(self) -> None:
+        self.connect()
+
     def close(self) -> None:
         self.handshake_event.clear()
         self.connected_event.clear()
