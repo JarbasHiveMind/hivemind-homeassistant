@@ -1,9 +1,14 @@
 """Entity state-handler logic and regressions for the fixed bugs."""
 
 import asyncio
+from datetime import timedelta
 from unittest.mock import patch
 
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 
 from custom_components import hivemind
 from custom_components.hivemind.button import HiveMindConnectionButton
@@ -231,3 +236,18 @@ async def test_connection_sensor_available_even_when_disconnected(hass):
 def test_reconnect_button_is_async():
     """Regression: the reconnect press ran blocking I/O on the event loop."""
     assert asyncio.iscoroutinefunction(HiveMindConnectionButton.async_press)
+
+
+async def test_buttons_and_notify_follow_the_connection(hass):
+    """Set up before the handshake, they must not stay unavailable after it."""
+    fake = FakeHiveBus(connected=False)
+    await _setup(hass, fake)
+    stop = next(e for e in hass.states.async_entity_ids("button") if "stop" in e)
+    entities = [stop, _one(hass, "notify")]
+    assert [hass.states.get(e).state for e in entities] == ["unavailable"] * 2
+
+    fake.handshake_event.set()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=31))
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert [hass.states.get(e).state for e in entities] == ["unknown"] * 2

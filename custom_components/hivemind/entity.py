@@ -23,6 +23,10 @@ _LOGGER = logging.getLogger(__name__)
 class HiveMindEntity(Entity):
     """Common behaviour for every entity backed by a HiveMind bus connection."""
 
+    # availability follows the connection, and nothing else writes the state of
+    # a button or a notify entity, which Home Assistant does not poll by default
+    _attr_should_poll = True
+
     def __init__(
         self, bus: HiveMessageBusClient, site_id: str, name: str, **kwargs
     ) -> None:
