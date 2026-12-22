@@ -1,9 +1,11 @@
 """Config flow for the HiveMind integration."""
 
 import logging
+import threading
 from typing import Any
 
 import voluptuous as vol
+from hivemind_bus_client.message import HiveMessageType
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 
@@ -61,23 +63,31 @@ def _try_handshake(data: dict, identity_file: str) -> bool:
     Runs in an executor (socket + file I/O). It uses the *same* persistent
     identity the entry will use at runtime, so the Noise static key validated
     here is the one that actually runs — a throwaway key would be pinned by the
-    hub and lock the real connection out. Returns True on a completed handshake,
-    False if the hub answered but the handshake never completed within a bounded
-    number of retries (typically a wrong access key / password).
+    hub and lock the real connection out.
+
+    Returns True on a completed handshake and False if the server refused the
+    access key, or greeted the client but never completed the handshake (a wrong
+    password). Raises if the server never answered: the client reports a closed
+    port, a dead host and a silent peer only as a handshake timeout.
 
     The handshake wait is bounded (``handshake_max_retries=1``): a wrong
-    password on v3 Noise makes the hub close the socket cleanly (ws 1000)
-    without ever tripping ``_auth_rejected``, so an unbounded wait would
-    reconnect forever and hang the config flow. The client is always closed in
-    ``finally`` so no reconnect thread outlives the aborted validation.
+    password on v3 Noise makes the client abort and reconnect for ever. The
+    client is always closed in ``finally`` so no reconnect thread outlives the
+    validation.
     """
     bus = _build_bus(identity_file, data)
+    greeted = threading.Event()
+    bus.on(HiveMessageType.HELLO, lambda _: greeted.set())
     try:
         try:
             _connect(bus, handshake_max_retries=1)
-        except RuntimeError:
-            # hub answered but the bounded handshake never completed: bad key / password
+        except ConnectionRefusedError:
+            # raised by the client, not the OS: the server refused the key
             return False
+        except RuntimeError:
+            if greeted.is_set():
+                return False
+            raise
         return bool(bus.handshake_event.is_set())
     finally:
         try:
