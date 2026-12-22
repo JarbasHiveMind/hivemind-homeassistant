@@ -18,3 +18,8 @@ def test_requirements_rule_out_the_ovos_utils_that_downgrades_rich():
     floors = {r.name: r.specifier for r in map(Requirement, manifest["requirements"])}
     assert not floors["ovos_utils"].contains("0.8.5", prereleases=True)
     assert floors["ovos_utils"].contains("0.15.4a1")
+
+
+def test_hacs_minimum_is_the_first_release_with_the_apis_in_use():
+    """NotifyEntity is new in 2024.5, ConfigEntry.runtime_data in 2024.6."""
+    assert json.loads((ROOT / "hacs.json").read_text())["homeassistant"] == "2024.6.0"
