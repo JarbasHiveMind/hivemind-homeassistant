@@ -1,5 +1,6 @@
 """The HiveMind integration."""
 
+import asyncio
 import hashlib
 import logging
 import os
@@ -22,6 +23,7 @@ class HiveMindData:
     """Runtime data stored on the config entry."""
 
     bus: HiveMessageBusClient
+    reconnect: asyncio.Task | None = None
 
 
 type HiveMindConfigEntry = ConfigEntry[HiveMindData]
@@ -109,10 +111,9 @@ def _connect(
     the entities, and keeps the pinned "default" session across reconnects.
 
     ``handshake_max_retries`` bounds the handshake wait ``connect()`` performs
-    internally. Runtime setup leaves it ``None`` (retry forever); the config
-    flow passes a small bound so a wrong password — which the hub answers by
-    closing the socket cleanly (v3 Noise) rather than tripping ``_auth_rejected``
-    — fails fast instead of reconnecting forever.
+    internally; ``None`` blocks the calling thread until the handshake, which
+    never comes while the server is away, not even after ``close()``. The wait
+    is not what reconnects: the client's own worker does that until it closes.
     """
     bus.connect(
         bus.internal_bus,
@@ -138,7 +139,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HiveMindConfigEntry) -> 
 
     async def _connect_later() -> None:
         try:
-            await hass.async_add_executor_job(_connect, bus)
+            await hass.async_add_executor_job(_connect, bus, None, 0)
             _LOGGER.info("Connected to HiveMind bus")
         except Exception as err:  # noqa: BLE001 - connect() retries internally
             _LOGGER.warning(
@@ -159,7 +160,10 @@ async def async_unload_entry(hass: HomeAssistant, entry: HiveMindConfigEntry) ->
     platforms = _platforms(entry.data.get("device_type", "voice_assistant"))
     unloaded = await hass.config_entries.async_unload_platforms(entry, platforms)
     if unloaded:
-        bus = entry.runtime_data.bus
+        data = entry.runtime_data
+        if data.reconnect:
+            data.reconnect.cancel()  # it must not start after the close
+        bus = data.bus
         await hass.async_add_executor_job(bus.close)
         hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
     return unloaded

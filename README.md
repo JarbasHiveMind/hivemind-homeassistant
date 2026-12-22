@@ -26,8 +26,7 @@ under [Permissions Required](#permissions-required).
 - An admin-privileged HiveMind client key and password registered on the hub
   for Home Assistant (see [Permissions Required](#permissions-required)).
 - Home Assistant with access to its `config/custom_components/` directory.
-- The integration declares the runtime requirement
-  `hivemind_bus_client>=1.0.16a1`, a prerelease — see
+- The integration declares two runtime requirements with prerelease floors — see
   [Prerelease requirement](#prerelease-requirement) below.
 
 ## Installation
@@ -53,26 +52,14 @@ under [Permissions Required](#permissions-required).
 
 ### Prerelease requirement
 
-This integration depends on prerelease packages. Its dependency closure pulls in
-`poorman-handshake`, whose required version is a prerelease, so the integration
-must be installed in an environment where prerelease resolution is enabled. A
-stock Home Assistant add flow, or a plain `pip install` that does not enable
-prereleases, fails to resolve the dependencies and reports `RequirementsNotFound`.
-
-Install into an environment that allows prereleases, for example:
+The integration requires `hivemind_bus_client>=1.2.11a2` and
+`ovos_utils>=0.15.4a1`, both prerelease floors. Home Assistant installs them
+when you add the integration. To install them by hand, plain `pip` and `uv` do
+not need a prerelease flag, because each requirement names a prerelease:
 
 ```bash
-uv pip install --prerelease=allow "hivemind_bus_client>=1.0.16a1"
-# or
-pip install --pre "hivemind_bus_client>=1.0.16a1"
+pip install "hivemind_bus_client>=1.2.11a2" "ovos_utils>=0.15.4a1"
 ```
-
-In a Home Assistant container, run the equivalent `pip install --pre` command
-inside the container (or its virtual environment) before you add the
-integration.
-
-This requirement stands until the HiveMind stack ships stable releases, at which
-point stock resolution succeeds without the prerelease flag.
 
 ### Add the integration
 
@@ -159,6 +146,7 @@ privileges and permission to use the following message types.
 - `mycroft.audio.speak.status`
 
 #### OCP (OpenVoiceOS Common Play)
+- `ovos.common_play.play`
 - `ovos.common_play.status`
 - `ovos.common_play.player.status` (legacy OCP audio service; queried until flag day)
 - `ovos.common_play.track_info`
@@ -178,11 +166,12 @@ privileges and permission to use the following message types.
 - `ovos.common_play.repeat.unset`
 
 ### PHAL
-- `mycroft.phal.is_alive`
-- `mycroft.phal.is_ready`
+- `mycroft.PHAL.is_alive`
+- `mycroft.PHAL.is_ready`
 
 #### ovos-phal-plugin-alsa
 - `mycroft.volume.get`
+- `mycroft.volume.set`
 - `mycroft.volume.increase`
 - `mycroft.volume.decrease`
 - `mycroft.volume.mute`
@@ -193,15 +182,8 @@ privileges and permission to use the following message types.
 - `system.shutdown`
 - `system.mycroft.service.restart`
 - `system.ssh.status`
-
-#### ovos-phal-plugin-camera
-
-*(work in progress)*
-
-- `ovos.phal.camera.ping`
-- `ovos.phal.camera.get`
-- `ovos.phal.camera.open`
-- `ovos.phal.camera.close`
+- `system.ssh.enable`
+- `system.ssh.disable`
 
 ### Security notes
 

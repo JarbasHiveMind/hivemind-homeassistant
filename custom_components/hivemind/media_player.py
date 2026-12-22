@@ -255,11 +255,6 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         return self._repeat
 
     @property
-    def media_album_artist(self) -> str:
-        """	Album artist of current playing media, music track only."""
-        return self._track_title
-
-    @property
     def media_album_name(self) -> str:
         """Album name of current playing media, music track only."""
         return self._track_album

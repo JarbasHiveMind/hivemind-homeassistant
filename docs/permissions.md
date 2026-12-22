@@ -27,8 +27,8 @@ hivemind-core add-client --admin
 The full, exact list of required message types is maintained in the
 [README "Permissions Required" section](../README.md#permissions-required). It
 is grouped by OVOS service: ovos-core, ovos-dinkum-listener, ovos-gui,
-ovos-audio, OCP, the optional Audio Service, and PHAL with its alsa, system,
-and camera plugins.
+ovos-audio, OCP, and PHAL with its alsa and system plugins. Message types are
+case-sensitive.
 
 Provision the HiveMind client on the hub with those message types allowed
 before you add the integration.

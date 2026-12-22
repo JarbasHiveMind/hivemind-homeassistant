@@ -1,5 +1,6 @@
 """Config-flow tests: connection validation, errors, and duplicate guard."""
 
+import asyncio
 from unittest.mock import patch
 
 from homeassistant.data_entry_flow import FlowResultType
@@ -121,6 +122,20 @@ async def test_pasted_fields_are_trimmed_before_they_are_stored(hass):
     assert seen and seen[0]["access_key"] == "key"
 
 
+async def test_two_servers_on_one_host_keep_their_own_entries(hass):
+    """The port is part of what names a server; an older entry stays as it is."""
+    old = MockConfigEntry(
+        domain="hivemind", data=USER_INPUT, unique_id="ws://127.0.0.1-key"
+    )
+    old.add_to_hass(hass)
+
+    result = await _submit(hass, user_input={**USER_INPUT, "port": 5679})
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    ports = [entry.data["port"] for entry in hass.config_entries.async_entries("hivemind")]
+    assert ports == [5678, 5679]
+
+
 async def test_password_is_not_trimmed(hass):
     """A password may legitimately end in a space; changing it is not ours to do."""
     result = await _submit(hass, user_input=PADDED_INPUT)
@@ -138,3 +153,35 @@ async def test_padded_key_hits_the_duplicate_guard(hass):
     result = await _submit(hass, user_input=PADDED_INPUT)
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
+
+
+async def test_two_open_flows_for_one_server_make_one_entry(hass):
+    """Each passes the first check while the other one still tries the server."""
+    answers = [asyncio.Event(), asyncio.Event()]
+    waiting = iter(answers)
+
+    async def _slow_validate(hass, data):
+        await next(waiting).wait()
+
+    flows = hass.config_entries.flow
+    ids = [
+        (await flows.async_init("hivemind", context={"source": "user"}))["flow_id"]
+        for _ in answers
+    ]
+    with (
+        patch.object(config_flow, "validate_connection", _slow_validate),
+        patch.object(hivemind, "_build_bus", return_value=FakeHiveBus()),
+    ):
+        first, second = [
+            hass.async_create_task(flows.async_configure(i, USER_INPUT)) for i in ids
+        ]
+        await asyncio.sleep(0)
+        answers[0].set()
+        assert (await first)["type"] is FlowResultType.CREATE_ENTRY
+        answers[1].set()
+        result = await second
+        await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert len(hass.config_entries.async_entries("hivemind")) == 1

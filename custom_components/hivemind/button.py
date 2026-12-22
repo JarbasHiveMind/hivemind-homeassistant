@@ -1,5 +1,6 @@
 """HiveMind buttons: reconnect, system reboot/shutdown, OVOS restart, listen, stop."""
 
+import asyncio
 import logging
 
 from homeassistant.components.button import ButtonEntity
@@ -13,7 +14,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class HiveMindConnectionButton(HiveMindEntity, ButtonEntity):
-    """Reconnect to the HiveMind hub."""
+    """Reconnect to HiveMind."""
 
     @property
     def available(self) -> bool:
@@ -29,23 +30,35 @@ class HiveMindConnectionButton(HiveMindEntity, ButtonEntity):
         return self._uid("reconnect-button")
 
     async def async_press(self) -> None:
-        """Reconnect to HiveMind off the event loop (socket I/O is blocking)."""
-        connected = self.bus.handshake_event.is_set()
+        """Reconnect to HiveMind. A press during a reconnect changes nothing."""
+        entry = self.platform.config_entry
+        data = entry.runtime_data
+        if data.reconnect and not data.reconnect.done():
+            return
         _LOGGER.info(
             "HiveMind Reconnection Button pressed: %s",
-            "Connected" if connected else "Disconnected",
+            "Connected" if self.bus.handshake_event.is_set() else "Disconnected",
         )
-        await self.hass.async_add_executor_job(self._reconnect)
+        data.reconnect = entry.async_create_background_task(
+            self.hass, self._reconnect(), "hivemind reconnect"
+        )
 
-    def _reconnect(self) -> None:
-        self.bus.close()
-        # close() does not reset these on older hivemind-bus-client versions
-        self.bus.handshake_event.clear()
-        self.bus.connected_event.clear()
-        self.bus.protocol = None
-        self.bus.crypto_key = None
-        self.bus.connect(self.bus.internal_bus, site_id=self.bus.site_id)
+    async def _reconnect(self) -> None:
+        """Replace the socket and keep the bound protocol.
 
+        ``connect()`` again would bind a second protocol, and each one answers
+        the server's handshake messages.
+        """
+        await self.hass.async_add_executor_job(self.bus.close)
+        while True:
+            self.bus.client = self.bus.create_client()
+            try:
+                self.bus.run_in_thread()
+                return
+            except RuntimeError:
+                # close() gives up on a worker in a connect that gets no
+                # answer. It ends with that connect.
+                await asyncio.sleep(1)
     @property
     def icon(self) -> str | None:
         return "mdi:dots-hexagon"
