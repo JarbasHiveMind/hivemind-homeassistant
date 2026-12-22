@@ -159,6 +159,7 @@ privileges and permission to use the following message types.
 - `mycroft.audio.speak.status`
 
 #### OCP (OpenVoiceOS Common Play)
+- `ovos.common_play.play`
 - `ovos.common_play.status`
 - `ovos.common_play.player.status` (legacy OCP audio service; queried until flag day)
 - `ovos.common_play.track_info`
@@ -178,11 +179,12 @@ privileges and permission to use the following message types.
 - `ovos.common_play.repeat.unset`
 
 ### PHAL
-- `mycroft.phal.is_alive`
-- `mycroft.phal.is_ready`
+- `mycroft.PHAL.is_alive`
+- `mycroft.PHAL.is_ready`
 
 #### ovos-phal-plugin-alsa
 - `mycroft.volume.get`
+- `mycroft.volume.set`
 - `mycroft.volume.increase`
 - `mycroft.volume.decrease`
 - `mycroft.volume.mute`
@@ -193,15 +195,8 @@ privileges and permission to use the following message types.
 - `system.shutdown`
 - `system.mycroft.service.restart`
 - `system.ssh.status`
-
-#### ovos-phal-plugin-camera
-
-*(work in progress)*
-
-- `ovos.phal.camera.ping`
-- `ovos.phal.camera.get`
-- `ovos.phal.camera.open`
-- `ovos.phal.camera.close`
+- `system.ssh.enable`
+- `system.ssh.disable`
 
 ### Security notes
 
