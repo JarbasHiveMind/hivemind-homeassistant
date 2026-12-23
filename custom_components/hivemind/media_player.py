@@ -121,6 +121,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
             "ovos.common_play.player.status.response": self._on_status,
         }.items():
             self._listen(message_type, partial(self._handle, handler))
+        await super().async_added_to_hass()
 
     def _handle(self, handler, message: Message) -> None:
         handler(message.data)

@@ -9,11 +9,12 @@ from typing import Any
 
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from ovos_bus_client.message import Message
 
-from . import HiveMindConfigEntry
+from . import HiveMindConfigEntry, connection_signal
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -47,6 +48,7 @@ class HiveMindEntity(Entity):
     def __init__(self, entry: HiveMindConfigEntry, description) -> None:
         self.entity_description = description
         self.bus = entry.runtime_data.bus
+        self._connection_signal = connection_signal(entry)
         self._value = description.initial
         name = entry.data.get("name", "unnamed device").replace(" ", "-")
         self._attr_name = f"{description.name} ({name})"
@@ -59,8 +61,13 @@ class HiveMindEntity(Entity):
         )
 
     async def async_added_to_hass(self) -> None:
+        refresh = partial(self.async_schedule_update_ha_state, True)
+        self.async_on_remove(
+            async_dispatcher_connect(self.hass, self._connection_signal, refresh)
+        )
         for message_type, read in self.entity_description.read.items():
             self._listen(message_type, partial(self._show, read))
+        refresh()
 
     def _listen(self, message_type: str, handler: Callable[[Message], None]) -> None:
         """Call the handler, on the thread of the client, until the entity is removed."""
