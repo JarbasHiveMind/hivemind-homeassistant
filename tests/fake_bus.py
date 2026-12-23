@@ -1,4 +1,4 @@
-"""A fake HiveMessageBusClient for tests that need no real hub.
+"""A fake HiveMessageBusClient for tests that need no real server.
 
 It records emitted messages and lets a test fire bus events into the handlers
 the entities registered, so entity state logic can be exercised deterministically.
@@ -22,7 +22,7 @@ class FakeHiveBus:
         if connected:
             self.handshake_event.set()
             self.connected_event.set()
-        self._host = "ws://testhub"
+        self._host = "ws://testserver"
         self.site_id = "test"
         # the real client exposes the pinned internal bus that connect() binds
         self.internal_bus = self

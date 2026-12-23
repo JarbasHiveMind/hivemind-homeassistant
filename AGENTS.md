@@ -14,8 +14,9 @@ an OpenVoiceOS device over the HiveMind protocol and exposes it as HA entities
 listening-mode selector. It does more than relay voice commands: it injects
 low-level bus messages to control audio playback, volume, microphone, sleep/
 wake, and system power, so the connecting HiveMind client key needs admin
-privileges and the message-type allowlist documented in the README. Part of
-the [HiveMind](https://github.com/JarbasHiveMind) ecosystem — the hub is
+privileges and the message types of
+`docs/permissions.md`. Part of
+the [HiveMind](https://github.com/JarbasHiveMind) ecosystem — the server is
 [HiveMind-core](https://github.com/JarbasHiveMind/HiveMind-core); this
 integration talks to it via `hivemind_bus_client`. Related repos:
 [hivemind-player-protocol](https://github.com/HiveMindInsiders/hivemind-player-protocol),
@@ -32,7 +33,7 @@ integration talks to it via `hivemind_bus_client`. Related repos:
   icon, answers and messages of every entity; a changed ID loses the history and
   the automations of a user, so never change one there. Tests live in `tests/`
   (do not create a second test directory); `tests/e2e/` is a separate,
-  real-hub tier excluded from the default run via `pytest.ini`'s
+  real-server tier excluded from the default run via `pytest.ini`'s
   `norecursedirs`.
 - Set up a throwaway environment inside your clone; never touch a shared venv:
   `python3 -m venv .venv && VIRTUAL_ENV=$PWD/.venv uv pip install -r requirements_test.txt --prerelease=allow`
@@ -40,9 +41,9 @@ integration talks to it via `hivemind_bus_client`. Related repos:
   `pytest-homeassistant-custom-component` plus the integration's own runtime
   deps (`hivemind_bus_client`, `ovos-bus-client`, `ovos-utils`,
   `json_database`) so the component actually imports during tests.
-- Tier 2 (`tests/e2e/`, needs a real loopback `hivemind-core` hub): install
+- Tier 2 (`tests/e2e/`, needs a real loopback `hivemind-core` server): install
   `requirements_test_e2e.txt` with `--pre` (it pulls `hivescope`, still
-  prerelease, pinned to a loopback-whitelist branch) and run
+  prerelease) and run
   `python3 -m pytest tests/e2e -o norecursedirs= -q`. This is what CI's `E2E`
   workflow does.
 - Lint with `ruff check custom_components tests` (CI's `Lint` workflow).
@@ -90,10 +91,7 @@ integration talks to it via `hivemind_bus_client`. Related repos:
 - HA integration requirements live in `custom_components/hivemind/manifest.json`
   (installed by Home Assistant itself on load); test-only deps live in
   `requirements_test.txt` / `requirements_test_e2e.txt`. Never install from
-  git for a runtime dependency — depend on a published PyPI alpha; the
-  `hivescope` git pin in `requirements_test_e2e.txt` is a test-only, temporary
-  exception (pinned to a fix branch until the fix ships to PyPI) and should be
-  dropped once that fix is released.
+  git for a runtime dependency — depend on a published PyPI alpha.
 - **This repo is MIT-licensed** (`LICENSE`), not Apache-2.0 like most of the
   HiveMind ecosystem — do not change the license without the maintainer's
   explicit say-so. Do not add GPL/AGPL dependencies.
@@ -116,8 +114,8 @@ integration talks to it via `hivemind_bus_client`. Related repos:
   of `hivemind_bus_client`, not a transport or a client library itself — wire
   protocol changes belong upstream in `hivemind_bus_client`, not here.
 - The HiveMind client key this integration uses needs **admin** privileges and
-  the specific message-type allowlist documented in the README's "Permissions
-  Required" section — any new bus message this integration sends must be added
+  the message types listed in
+  `docs/permissions.md` — any new bus message this integration sends must be added
   to that list, in the same PR, or the change silently breaks for users who
   scoped their key correctly.
 - Bad credentials or an unreachable server must fail fast and visibly: the
@@ -132,4 +130,4 @@ integration talks to it via `hivemind_bus_client`. Related repos:
   in code, tests, or docs; test fixtures use `tests/fake_bus.py`.
 - Keep `README.md` and `docs/` truthful to the actual config-flow fields,
   `device_type` platform matrix, and permissions list — this is what a real
-  user follows to connect Home Assistant to a hub.
+  user follows to connect Home Assistant to a server.

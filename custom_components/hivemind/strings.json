@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect to a HiveMind hub",
-        "description": "Enter the credentials issued by `hivemind-core add-client` on your hub.",
+        "title": "Connect to a HiveMind server",
+        "description": "Enter the credentials issued by `hivemind-core add-client` on your server.",
         "data": {
           "device_type": "Device type",
           "name": "Name",
@@ -15,26 +15,26 @@
           "allow_self_signed": "Allow self-signed certificates"
         },
         "data_description": {
-          "host": "Hub address — hostname or IP, e.g. 192.168.1.10; ws:// or wss:// optional",
-          "port": "Must match your hub's listener; default 5678",
-          "site_id": "Optional grouping label; leave as-is if you have one hub",
+          "host": "Server address — hostname or IP, e.g. 192.168.1.10; ws:// or wss:// optional",
+          "port": "Must match the listener of your server; default 5678",
+          "site_id": "Optional grouping label; leave as-is if you have one server",
           "name": "Friendly name shown in Home Assistant, e.g. 'Living Room HiveMind'"
         }
       }
     },
     "error": {
-      "cannot_connect": "Could not reach the hub. Check the host, port, and that hivemind-core is running.",
-      "invalid_auth": "The hub answered but rejected the connection. Check the access key and password (from hivemind-core list-clients) — and confirm the port matches your hub's listener.",
-      "weak_password": "The password is too weak for the server. On the server, remove this client (hivemind-core delete-client) and run hivemind-core add-client --admin true without a password: it makes a strong one. Allow the message types of the README for the new client (hivemind-core allow-msg), and enter the new access key and password here."
+      "cannot_connect": "Could not reach the server. Check the host, port, and that hivemind-core is running.",
+      "invalid_auth": "The server answered but rejected the connection. Check the access key and password (from hivemind-core list-clients) — and confirm the port matches the listener of your server.",
+      "weak_password": "The password is too weak for the server. On the server, remove this client (hivemind-core delete-client) and run hivemind-core add-client --admin true without a password: it makes a strong one. Allow the message types of docs/permissions.md for the new client (hivemind-core allow-msg), and enter the new access key and password here."
     },
     "abort": {
-      "already_configured": "This hub is already configured."
+      "already_configured": "This server is already configured."
     }
   },
   "issues": {
     "weak_password": {
       "title": "The HiveMind password of {name} is too weak",
-      "description": "The server refuses the connection. On the server, remove this client (hivemind-core delete-client) and run hivemind-core add-client --admin true without a password: it makes a strong one. Allow the message types of the README for the new client (hivemind-core allow-msg). Then delete this entry and add it again with the new access key and password."
+      "description": "The server refuses the connection. On the server, remove this client (hivemind-core delete-client) and run hivemind-core add-client --admin true without a password: it makes a strong one. Allow the message types of docs/permissions.md for the new client (hivemind-core allow-msg). Then delete this entry and add it again with the new access key and password."
     }
   }
 }
