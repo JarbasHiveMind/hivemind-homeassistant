@@ -86,6 +86,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         self._track_len = 0
         self._playback_pos = 0
         self._position_updated_at = None
+        self._track = None  # (title, uri) of the last track_info answer
         self._track_title = ""
         self._track_artist = ""
         self._track_album = ""
@@ -93,6 +94,14 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         self._uri = ""
 
         self._media_content_type = MediaType.MUSIC
+
+    def _set_state(self, state: MediaPlayerState) -> None:
+        # a card counts on from the time of the position, which must not
+        # include the time when nothing played
+        if (state == MediaPlayerState.PLAYING and self._state != state
+                and self._position_updated_at):
+            self._position_updated_at = dt_util.utcnow()
+        self._state = state
 
     def handle_ocp_track_state(self, message: Message):
         _LOGGER.debug(f"track data: {message.data}")
@@ -108,11 +117,11 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         _LOGGER.debug(f"player state: {message.data}")
         state = message.data.get("state")
         if state == PlayerState.PAUSED:
-            self._state = MediaPlayerState.PAUSED
+            self._set_state(MediaPlayerState.PAUSED)
         elif state == PlayerState.PLAYING:
-            self._state = MediaPlayerState.PLAYING
+            self._set_state(MediaPlayerState.PLAYING)
         elif state == PlayerState.STOPPED:
-            self._state = MediaPlayerState.IDLE
+            self._set_state(MediaPlayerState.IDLE)
         self.schedule_update_ha_state()
 
     def handle_volume_update(self, message: Message):
@@ -128,6 +137,12 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         self._track_album = message.data.get("album")
         self._image = message.data.get("image")
         self._uri = message.data.get("uri")
+        track = (self._track_title, self._uri)
+        if self._track and self._track != track:
+            # unknown until the next position answer
+            self._playback_pos = None
+            self._position_updated_at = None
+        self._track = track
         self.schedule_update_ha_state()
 
     def handle_track_len(self, message: Message):
@@ -143,8 +158,13 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         # OCP/ovos-media report track position in milliseconds; HA's
         # media_position contract is seconds, so convert at this boundary.
         if "position" in message.data:
-            self._playback_pos = message.data["position"] / 1000
-            self._position_updated_at = dt_util.utcnow()
+            position = message.data["position"] / 1000
+            # a new time for an unchanged position of a player that does not
+            # play would change the state on every poll
+            if (position != self._playback_pos
+                    or self._state == MediaPlayerState.PLAYING):
+                self._position_updated_at = dt_util.utcnow()
+            self._playback_pos = position
         if "length" in message.data:
             self._track_len = message.data["length"] / 1000
         self.schedule_update_ha_state()
@@ -169,11 +189,11 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
             self._repeat = RepeatMode.OFF
 
         if player == PlayerState.PAUSED:
-            self._state = MediaPlayerState.PAUSED
+            self._set_state(MediaPlayerState.PAUSED)
         elif player == PlayerState.PLAYING:
-            self._state = MediaPlayerState.PLAYING
+            self._set_state(MediaPlayerState.PLAYING)
         elif player == PlayerState.STOPPED:
-            self._state = MediaPlayerState.IDLE
+            self._set_state(MediaPlayerState.IDLE)
 
         if media == MediaState.END_OF_MEDIA:
             self._state = MediaPlayerState.IDLE
@@ -194,7 +214,10 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         self._register("ovos.common_play.player.status.response", self.handle_status)
 
     async def async_update(self):
-        if self.available:
+        if not self.available:
+            # the position is as old as the gap: do not count on from it
+            self._position_updated_at = None
+        else:
             self.send_to_ovos(Message("mycroft.volume.get"))
             self.send_to_ovos(Message("ovos.common_play.track_info"))
             self.send_to_ovos(Message("ovos.common_play.get_track_length"))
@@ -388,7 +411,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
 
     async def async_media_play(self):
         """Send play command."""
-        self._state = MediaPlayerState.PLAYING
+        self._set_state(MediaPlayerState.PLAYING)
         message = Message('ovos.common_play.resume')
         _LOGGER.debug("play")
         self.send_to_ovos(message)
