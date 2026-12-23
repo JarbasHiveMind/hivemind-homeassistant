@@ -95,17 +95,17 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         self._media_content_type = MediaType.MUSIC
 
     def handle_ocp_track_state(self, message: Message):
-        _LOGGER.info(f"track data: {message.data}")
+        _LOGGER.debug(f"track data: {message.data}")
 
     def handle_ocp_media_state(self, message: Message):
-        _LOGGER.info(f"media state: {message.data}")
+        _LOGGER.debug(f"media state: {message.data}")
         state = message.data.get("state")
         if state == MediaState.END_OF_MEDIA:
             self._state = MediaPlayerState.IDLE
             self.schedule_update_ha_state()
 
     def handle_ocp_player_state(self, message: Message):
-        _LOGGER.info(f"player state: {message.data}")
+        _LOGGER.debug(f"player state: {message.data}")
         state = message.data.get("state")
         if state == PlayerState.PAUSED:
             self._state = MediaPlayerState.PAUSED
@@ -116,13 +116,13 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         self.schedule_update_ha_state()
 
     def handle_volume_update(self, message: Message):
-        _LOGGER.info(f"volume state: {message.data}")
+        _LOGGER.debug(f"volume state: {message.data}")
         self._volume_level = message.data.get("percent", self._volume_level)
         self._is_muted = message.data.get("muted", self._is_muted)
         self.schedule_update_ha_state()
 
     def handle_track_info(self, message: Message):
-        _LOGGER.info(f"track info: {message.data}")
+        _LOGGER.debug(f"track info: {message.data}")
         self._track_title = message.data.get("title") or message.data.get("track")
         self._track_artist = message.data.get("artist")
         self._track_album = message.data.get("album")
@@ -131,7 +131,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         self.schedule_update_ha_state()
 
     def handle_track_len(self, message: Message):
-        _LOGGER.info(f"track info: {message.data}")
+        _LOGGER.debug(f"track info: {message.data}")
         # OCP/ovos-media report track length in milliseconds; HA's
         # media_duration contract is seconds, so convert at this boundary.
         if "length" in message.data:
@@ -139,7 +139,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         self.schedule_update_ha_state()
 
     def handle_track_pos(self, message: Message):
-        _LOGGER.info(f"track info: {message.data}")
+        _LOGGER.debug(f"track info: {message.data}")
         # OCP/ovos-media report track position in milliseconds; HA's
         # media_position contract is seconds, so convert at this boundary.
         if "position" in message.data:
@@ -150,7 +150,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         self.schedule_update_ha_state()
 
     def handle_status(self, message: Message):
-        _LOGGER.info(f"OCP status: {message.data}")
+        _LOGGER.debug(f"OCP status: {message.data}")
         # bridges both stacks until flag day: legacy OCP answers
         # 'ovos.common_play.player.status' with {state, repeat}, ovos-media
         # answers 'ovos.common_play.status' with {player_state, loop_state} -
@@ -219,7 +219,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
     def send_to_ovos(self, message: Message):
         payload = HiveMessage(HiveMessageType.BUS, message)
         try:
-            _LOGGER.info(f"HiveMind Message: {payload.serialize()}")
+            _LOGGER.debug("HiveMind Message: %s", payload)
             self.bus.emit(payload)
         except Exception:
             _LOGGER.exception("Error from HiveMind messagebus")
@@ -358,10 +358,10 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
 
         # Replace this with calling your media player play media function.
         #await self._media_player.play_url(media_id)
-        _LOGGER.info(f"media_type: {media_type}")
-        _LOGGER.info(f"media_id: {media_id}")
-        _LOGGER.info(f"enqueue: {enqueue}")
-        _LOGGER.info(f"announce: {announce}")
+        _LOGGER.debug(f"media_type: {media_type}")
+        _LOGGER.debug(f"media_id: {media_id}")
+        _LOGGER.debug(f"enqueue: {enqueue}")
+        _LOGGER.debug(f"announce: {announce}")
 
         if enqueue == MediaPlayerEnqueue.ADD:
             m = "ovos.common_play.playlist.queue"
@@ -390,13 +390,13 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         """Send play command."""
         self._state = MediaPlayerState.PLAYING
         message = Message('ovos.common_play.resume')
-        _LOGGER.info("play")
+        _LOGGER.debug("play")
         self.send_to_ovos(message)
         self.async_write_ha_state()
 
     async def async_media_pause(self):
         self._state = MediaPlayerState.PAUSED
-        _LOGGER.info("pause")
+        _LOGGER.debug("pause")
         message = Message('ovos.common_play.pause')
 
         self.send_to_ovos(message)
@@ -404,7 +404,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
 
     async def async_media_stop(self):
         self._state = MediaPlayerState.IDLE
-        _LOGGER.info("stop")
+        _LOGGER.debug("stop")
         message = Message('ovos.common_play.stop')
 
         self.send_to_ovos(message)
@@ -413,7 +413,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
     async def async_set_volume_level(self, volume):
         """via ovos-PHAL-plugin-alsa"""
         self._volume_level = volume
-        _LOGGER.info(f"volume: {volume}")
+        _LOGGER.debug(f"volume: {volume}")
         message = Message("mycroft.volume.set",
                           {"percent": volume})
 
@@ -424,7 +424,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         """via ovos-PHAL-plugin-alsa"""
         self._volume_level += 0.1
         self._volume_level = min(self._volume_level, 1.0)
-        _LOGGER.info(f"volume: {self._volume_level}")
+        _LOGGER.debug(f"volume: {self._volume_level}")
         message = Message("mycroft.volume.increase")
 
         self.send_to_ovos(message)
@@ -434,7 +434,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         """via ovos-PHAL-plugin-alsa"""
         self._volume_level -= 0.1
         self._volume_level = max(self._volume_level, 0)
-        _LOGGER.info(f"volume: {self._volume_level}")
+        _LOGGER.debug(f"volume: {self._volume_level}")
         message = Message("mycroft.volume.decrease")
 
         self.send_to_ovos(message)
@@ -443,7 +443,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
     async def async_mute_volume(self, mute):
         """via ovos-PHAL-plugin-alsa"""
         self._is_muted = mute
-        _LOGGER.info(f"set mute: {mute}")
+        _LOGGER.debug(f"set mute: {mute}")
         if mute:
             message = Message("mycroft.volume.mute")
         else:
@@ -455,13 +455,13 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
     async def async_media_previous_track(self) -> None:
         """Send previous track command."""
         message = Message('ovos.common_play.previous')
-        _LOGGER.info("previous track")
+        _LOGGER.debug("previous track")
         self.send_to_ovos(message)
         self.async_write_ha_state()
 
     async def async_media_next_track(self) -> None:
         """Send next track command."""
-        _LOGGER.info("next track")
+        _LOGGER.debug("next track")
 
         message = Message('ovos.common_play.next')
         self.send_to_ovos(message)
@@ -474,7 +474,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         message = Message('ovos.common_play.set_track_position',
                           {"position": int(position * 1000)})
         self.send_to_ovos(message)
-        _LOGGER.info(f"seek: {position}")
+        _LOGGER.debug(f"seek: {position}")
         self._playback_pos = position
         self._position_updated_at = dt_util.utcnow()
         self.async_write_ha_state()
@@ -483,7 +483,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         """Clear players playlist."""
         message = Message('ovos.common_play.playlist.clear')
         self.send_to_ovos(message)
-        _LOGGER.info("clear playlist")
+        _LOGGER.debug("clear playlist")
         self.async_write_ha_state()
 
     async def async_set_shuffle(self, shuffle: bool) -> None:
@@ -493,7 +493,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         else:
             message = Message('ovos.common_play.shuffle.unset')
 
-        _LOGGER.info(f"set shuffle: {shuffle}")
+        _LOGGER.debug(f"set shuffle: {shuffle}")
         self.send_to_ovos(message)
         self._is_shuffle = shuffle
         self.async_write_ha_state()
@@ -510,7 +510,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
             # grows a repeat-track bus verb.
             message = Message('ovos.common_play.repeat.set')
 
-        _LOGGER.info(f"set repeat: {repeat}")
+        _LOGGER.debug(f"set repeat: {repeat}")
         self._repeat = repeat
         self.send_to_ovos(message)
         self.async_write_ha_state()
