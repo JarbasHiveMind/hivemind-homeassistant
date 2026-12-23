@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 
+from homeassistant.components.media_player import MediaPlayerEntityFeature
 from homeassistant.util import dt as dt_util
 
 from .fake_bus import FakeHiveBus
@@ -37,3 +38,13 @@ async def test_position_moves_between_polls(hass, freezer):
     attrs = hass.states.get(mp).attributes
     assert attrs["media_position"] == 12.5
     assert attrs["media_position_updated_at"] == dt_util.utcnow()
+
+
+async def test_announce_is_not_offered(hass):
+    """An announcement replaces the music, and nothing brings the music back."""
+    await _setup(hass, FakeHiveBus())
+
+    features = hass.states.get(_one(hass, "media_player")).attributes["supported_features"]
+
+    assert features & MediaPlayerEntityFeature.PLAY_MEDIA
+    assert not features & MediaPlayerEntityFeature.MEDIA_ANNOUNCE

@@ -63,7 +63,6 @@ SUPPORT_HIVEMIND = (
         | MediaPlayerEntityFeature.SEEK
       #  | MediaPlayerEntityFeature.BROWSE_MEDIA
         | MediaPlayerEntityFeature.CLEAR_PLAYLIST
-        | MediaPlayerEntityFeature.MEDIA_ANNOUNCE
         | MediaPlayerEntityFeature.MEDIA_ENQUEUE
       #  | MediaPlayerEntityFeature.GROUPING
       #  | MediaPlayerEntityFeature.SELECT_SOUND_MODE
