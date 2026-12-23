@@ -165,3 +165,17 @@ async def test_reconnect_does_not_add_the_gap(hass, freezer):
     await entity.async_update_ha_state(True)  # the first poll after it is back
 
     assert _shown_position(hass, mp) == 45
+
+
+async def test_the_first_play_shows_a_position(hass, freezer):
+    fake = FakeHiveBus()
+    await _setup(hass, fake)
+    mp = _one(hass, "media_player")
+    fake.inject("ovos.common_play.status.response", STOPPED)
+    fake.inject("ovos.common_play.get_track_position.response", {"position": 0})
+    fake.inject("ovos.common_play.player.state", {"state": 1})
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(seconds=5))
+
+    assert hass.states.get(mp).attributes.get("media_position_updated_at")
+    assert _shown_position(hass, mp) == 5

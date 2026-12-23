@@ -162,6 +162,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
             # a new time for an unchanged position of a player that does not
             # play would change the state on every poll
             if (position != self._playback_pos
+                    or self._position_updated_at is None
                     or self._state == MediaPlayerState.PLAYING):
                 self._position_updated_at = dt_util.utcnow()
             self._playback_pos = position
