@@ -44,18 +44,17 @@ class HiveMindEntity(Entity):
     # availability follows the connection, and nothing else writes the state of
     # a button or a notify entity, which Home Assistant does not poll by default
     _attr_should_poll = True
+    _attr_has_entity_name = True
 
     def __init__(self, entry: HiveMindConfigEntry, description) -> None:
         self.entity_description = description
         self.bus = entry.runtime_data.bus
         self._connection_signal = connection_signal(entry)
         self._value = description.initial
-        name = entry.data.get("name", "unnamed device").replace(" ", "-")
-        self._attr_name = f"{description.name} ({name})"
         self._attr_unique_id = f"{entry.entry_id}-{description.key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name=name,
+            name=entry.data.get("name", "unnamed device"),
             manufacturer="JarbasAI",
             model="HiveMindBus",
         )

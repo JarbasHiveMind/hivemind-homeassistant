@@ -25,8 +25,6 @@ NOTIFIERS = (
 class HiveMindNotifier(HiveMindEntity, NotifyEntity):
     """Speaks a notification."""
 
-    _attr_has_entity_name = True
-
     async def async_send_message(self, message: str, title: str | None = None) -> None:
         self._send("speak", {"utterance": message})
 
