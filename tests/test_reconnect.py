@@ -1,6 +1,7 @@
 """The Reconnect button against a slow connection."""
 
 import asyncio
+import logging
 import threading
 from unittest.mock import patch
 
@@ -41,7 +42,7 @@ async def _until(condition):
             await asyncio.sleep(0.1)
 
 
-async def test_press_during_a_stalled_connect_still_recovers(hass):
+async def test_press_during_a_stalled_connect_still_recovers(hass, caplog):
     """close() cannot wake a connect that gets no answer and gives up on it."""
     attempts, stalled, stop = [], threading.Event(), threading.Event()
 
@@ -57,6 +58,12 @@ async def test_press_during_a_stalled_connect_still_recovers(hass):
             await _press(hass)  # a second press must not fail or start a second one
             await asyncio.sleep(7)  # past the wait of close() for the worker
             assert len(attempts) == 1
+            # one warning for the whole wait, not one for each attempt
+            assert [
+                r.levelname for r in caplog.records
+                if r.name == "custom_components.hivemind.button"
+                and r.levelno >= logging.WARNING
+            ] == ["WARNING"]
 
             stalled.set()  # the stalled connect ends at last
 
