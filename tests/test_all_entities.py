@@ -75,7 +75,9 @@ def _shown(state):
 
 async def _record(hass, device_type):
     fake = FakeHiveBus()
-    entry = MockConfigEntry(domain="hivemind", data={**DATA, "device_type": device_type})
+    entry = MockConfigEntry(
+        domain="hivemind", data={**DATA, "device_type": device_type}, entry_id="entry", version=2
+    )
     entry.add_to_hass(hass)
     with patch.object(hivemind, "_build_bus", return_value=fake):
         assert await hass.config_entries.async_setup(entry.entry_id)

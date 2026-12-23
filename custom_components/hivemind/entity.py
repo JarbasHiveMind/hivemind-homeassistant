@@ -49,11 +49,10 @@ class HiveMindEntity(Entity):
         self.bus = entry.runtime_data.bus
         self._value = description.initial
         name = entry.data.get("name", "unnamed device").replace(" ", "-")
-        site_id = entry.data.get("site_id", "unknown")
         self._attr_name = f"{description.name} ({name})"
-        self._attr_unique_id = f"hm-{description.key}-{name}-{site_id}".replace(" ", "")
+        self._attr_unique_id = f"{entry.entry_id}-{description.key}"
         self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{name}-{site_id}-{self.bus._host}")},
+            identifiers={(DOMAIN, entry.entry_id)},
             name=name,
             manufacturer="JarbasAI",
             model="HiveMindBus",

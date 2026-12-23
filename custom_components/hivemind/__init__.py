@@ -10,6 +10,8 @@ from hivemind_bus_client.client import HiveMessageBusClient
 from hivemind_bus_client.identity import NodeIdentity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from json_database import JsonStorage
 from ovos_utils.fakebus import FakeBus
@@ -125,6 +127,34 @@ async def get_bus(hass: HomeAssistant, entry: ConfigEntry) -> HiveMessageBusClie
     return await hass.async_add_executor_job(
         _build_bus, _identity_path(hass, entry.data["access_key"]), dict(entry.data)
     )
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: HiveMindConfigEntry) -> bool:
+    """Build the IDs from the entry: in version 1, equal names shared them."""
+    if entry.version > 2:
+        return False  # from a later version of the integration
+    if entry.version == 1:
+        name = entry.data.get("name", "unnamed device").replace(" ", "-")
+        site_id = entry.data.get("site_id", "unknown")
+        suffix = f"-{name}-{site_id}".replace(" ", "")
+
+        @callback
+        def _new_id(entity: er.RegistryEntry) -> dict[str, str]:
+            key = entity.unique_id.removeprefix("hm-").removesuffix(suffix)
+            return {"new_unique_id": f"{entry.entry_id}-{key}"}
+
+        await er.async_migrate_entries(hass, entry.entry_id, _new_id)
+        devices = dr.async_get(hass)
+        entries = hass.config_entries.async_entries(DOMAIN)
+        migrated = {(DOMAIN, other.entry_id) for other in entries}
+        for device in dr.async_entries_for_config_entry(devices, entry.entry_id):
+            # an older Home Assistant shares a device of two entries: the first keeps it
+            if not device.identifiers & migrated:
+                devices.async_update_device(
+                    device.id, new_identifiers={(DOMAIN, entry.entry_id)}
+                )
+        hass.config_entries.async_update_entry(entry, version=2)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: HiveMindConfigEntry) -> bool:
