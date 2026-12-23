@@ -43,9 +43,9 @@ Each server is one device in Home Assistant. The entities that it has depend on 
 
 ## Names and IDs
 
-The name of each entity ends with the name of the server, with spaces as hyphens, for example
-`Speaking (Living-Room)`. The entity ID that Home Assistant makes from it is, for example,
-`notify.living_room_speak_living_room`.
+Home Assistant shows each entity with the device name first and the name of the server last,
+with spaces as hyphens, for example `Living-Room Speaking (Living-Room)`. The entity ID that
+Home Assistant makes from it is, for example, `binary_sensor.living_room_speaking_living_room`.
 
 The unique ID of an entity comes from the config entry, not from the name. Two servers can
 have the same name.
