@@ -76,11 +76,10 @@ async def test_reconnect_button_does_not_bind_a_second_protocol(hass, socket_ena
     button = next(e for e in hass.states.async_entity_ids("button") if "reconnect" in e)
 
     try:
-        bound = len(emitter.listeners(HiveMessageType.HANDSHAKE))
-        assert bound  # the first connect did bind its handlers
+        assert len(emitter.listeners(HiveMessageType.HANDSHAKE)) == 1
         await hass.services.async_call(
             "button", "press", {"entity_id": button}, blocking=True
         )
-        assert len(emitter.listeners(HiveMessageType.HANDSHAKE)) == bound
+        assert len(emitter.listeners(HiveMessageType.HANDSHAKE)) == 1
     finally:
         assert await hass.config_entries.async_unload(entry.entry_id)

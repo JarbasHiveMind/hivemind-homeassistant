@@ -1,10 +1,8 @@
 """A password that a server does not take must say so, and not retry for ever."""
 
 import asyncio
-import json
 import struct
 
-import pytest
 from homeassistant.helpers import issue_registry as ir
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -22,33 +20,22 @@ def _refuses_the_weak_password(conn):
     conn.sendall(_frame(8, struct.pack("!H", 1008) + b"password below strength policy"))
 
 
-def _protocol_2(conn):
-    """An older server: the client checks the password itself, and refuses."""
-    _upgrade(conn)
-    offer = {"handshake": True, "password": True, "binarize": False,
-             "min_protocol_version": 0, "max_protocol_version": 2}
-    for kind, payload in (("hello", {}), ("shake", offer)):
-        conn.sendall(_frame(1, json.dumps({"msg_type": kind, "payload": payload}).encode()))
-
-
 def _data(port):
     return {"host": "ws://127.0.0.1", "port": port, "access_key": "key",
             "password": WEAK, "name": "Old", "device_type": "agent"}
 
 
-@pytest.mark.parametrize("server", [_protocol_2, _refuses_the_weak_password])
-async def test_the_config_flow_says_the_password_is_weak(hass, serve, server):  # noqa: F811
-    error = await config_flow.validate_connection(hass, _data(serve(server)))
-    assert error == "weak_password"
+async def test_the_config_flow_says_the_password_is_weak(hass, serve):  # noqa: F811
+    port = serve(_refuses_the_weak_password)
+    assert await config_flow.validate_connection(hass, _data(port)) == "weak_password"
 
 
-@pytest.mark.parametrize("server", [_protocol_2, _refuses_the_weak_password])
-async def test_the_entry_says_so_and_stops(hass, serve, server):  # noqa: F811
+async def test_the_entry_says_so_and_stops(hass, serve):  # noqa: F811
     connects = []
 
     def counted(conn):
         connects.append(conn)
-        server(conn)
+        _refuses_the_weak_password(conn)
 
     entry = MockConfigEntry(domain="hivemind", data=_data(serve(counted)))
     entry.add_to_hass(hass)

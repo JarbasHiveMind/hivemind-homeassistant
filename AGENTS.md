@@ -116,10 +116,12 @@ integration talks to it via `hivemind_bus_client`. Related repos:
   Required" section — any new bus message this integration sends must be added
   to that list, in the same PR, or the change silently breaks for users who
   scoped their key correctly.
-- Bad credentials or an unreachable hub must fail fast and visibly: the config
-  flow already checks the connection before saving and surfaces
-  `cannot_connect` / `invalid_auth`, not a silent failure — preserve that on
-  any config-flow change.
+- Bad credentials or an unreachable server must fail fast and visibly: the
+  config flow checks the connection before it saves and shows `cannot_connect`,
+  `invalid_auth` or `weak_password`. Keep that on any config-flow change. A
+  set-up entry that the server refuses for a weak password raises a repair issue
+  and closes the client. Only the server decides that a password is weak; do not
+  copy the rules of the client.
 - Named/config entries imply a real remote client: `host`, `access_key`,
   `password`, and TLS handling (`allow_self_signed`) are per-instance secrets
   set through the HA config flow UI. Never hardcode a key, host, or password

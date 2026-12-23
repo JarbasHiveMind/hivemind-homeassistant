@@ -32,9 +32,6 @@ class FakeHiveBus:
         self.emitter = EventEmitter()
 
     # -- registration ---------------------------------------------------------
-    def on(self, event, handler) -> None:
-        self.emitter.on(event, handler)
-
     def on_mycroft(self, event: str, handler) -> None:
         self.handlers.setdefault(event, []).append(handler)
 

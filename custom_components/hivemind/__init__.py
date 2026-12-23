@@ -4,21 +4,15 @@ import asyncio
 import hashlib
 import logging
 import os
-from collections.abc import Callable
 from dataclasses import dataclass
 
 from hivemind_bus_client.client import HiveMessageBusClient
 from hivemind_bus_client.identity import NodeIdentity
-from hivemind_bus_client.message import HiveMessageType
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from json_database import JsonStorage
 from ovos_utils.fakebus import FakeBus
-from poorman_handshake.symmetric.strength import (
-    WeakPasswordError,
-    check_password_strength,
-)
 
 from .const import DOMAIN, USER_AGENT
 
@@ -129,34 +123,6 @@ def _connect(
     )
 
 
-def _watch_for_weak_password(
-    bus: HiveMessageBusClient, password: str, report: Callable[[], None]
-) -> None:
-    """Call ``report`` when the server or the client refuses a weak password.
-
-    The server says so when it closes the connection. With a protocol 2 server
-    the client refuses the handshake itself, only logs that, and tries again.
-    """
-
-    def refused(reason: str) -> None:
-        if "password below strength" in reason:
-            report()
-
-    def offered(message) -> None:
-        offer = message.payload
-        if not offer.get("password") or offer.get("max_protocol_version", 1) >= 3:
-            return
-        if os.environ.get("HIVEMIND_DISABLE_PASSWORD_STRENGTH_CHECK"):
-            return
-        try:
-            check_password_strength(password, 40)  # the minimum of the client
-        except WeakPasswordError:
-            report()
-
-    bus.emitter.on("auth_rejected", refused)
-    bus.on(HiveMessageType.HANDSHAKE, offered)
-
-
 async def get_bus(hass: HomeAssistant, entry: ConfigEntry) -> HiveMessageBusClient:
     """Build the bus client off the event loop."""
     return await hass.async_add_executor_job(
@@ -185,11 +151,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: HiveMindConfigEntry) -> 
         )
         hass.async_add_executor_job(bus.close)  # no retry can succeed
 
-    _watch_for_weak_password(
-        bus,
-        entry.data["password"],
-        lambda: hass.loop.call_soon_threadsafe(_weak_password),
-    )
+    def _refused(reason: str) -> None:
+        if "password below strength" in reason:  # said by the server
+            hass.loop.call_soon_threadsafe(_weak_password)
+
+    bus.emitter.on("auth_rejected", _refused)
 
     async def _connect_later() -> None:
         try:
