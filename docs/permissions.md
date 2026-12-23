@@ -7,14 +7,14 @@ verify: diff <(sed -n 's/^ *--allow \([^ ]*\).*/\1/p' docs/permissions.md | sort
 see: configuration.md
 -->
 
-The integration sends OVOS bus messages. The server accepts them only from a client that is an
-admin and that has each message type allowed.
+The integration sends OVOS bus messages. It needs a client that is an admin and that has each
+message type allowed.
 
 ## Why the client is an admin
 
-The integration uses the OVOS session `default`, so that the server does not give it a random
-session for each connection. `hivemind-core` permits the `default` session only to an admin
-client.
+The integration uses the OVOS session `default`, which is the session of the device itself. For a
+client that is not an admin, `hivemind-core` changes that session to a different one, and parts of
+OVOS ignore the message. The server gives no error in that case.
 
 ## Add the client
 
