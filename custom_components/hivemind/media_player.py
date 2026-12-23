@@ -109,6 +109,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
     _track = None  # (title, uri) of the last track_info answer
 
     async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
         for message_type, handler in {
             "mycroft.volume.get.response": self._on_volume,
             "ovos.common_play.track_info.response": self._on_track,

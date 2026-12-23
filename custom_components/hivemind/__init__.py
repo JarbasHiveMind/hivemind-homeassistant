@@ -13,12 +13,15 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.dispatcher import async_dispatcher_send, dispatcher_send
 from json_database import JsonStorage
 from ovos_utils.fakebus import FakeBus
 
 from .const import DOMAIN, USER_AGENT
 
 _LOGGER = logging.getLogger(__name__)
+
+_HANDSHAKE_SECONDS = 15
 
 
 @dataclass
@@ -30,6 +33,11 @@ class HiveMindData:
 
 
 type HiveMindConfigEntry = ConfigEntry[HiveMindData]
+
+
+def connection_signal(entry: HiveMindConfigEntry) -> str:
+    """The dispatcher signal for a lost or a new connection of the entry."""
+    return f"{DOMAIN}_connection_{entry.entry_id}"
 
 
 def _platforms(device_type: str) -> list[str]:
@@ -182,6 +190,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: HiveMindConfigEntry) -> 
             hass.loop.call_soon_threadsafe(_weak_password)
 
     bus.emitter.on("auth_rejected", _refused)
+
+    async def _show_connection() -> None:
+        if await hass.async_add_executor_job(bus.handshake_event.wait, _HANDSHAKE_SECONDS):
+            async_dispatcher_send(hass, connection_signal(entry))
+
+    @callback
+    def _opened() -> None:
+        entry.async_create_background_task(hass, _show_connection(), "hivemind handshake")
+
+    # on the thread of the client; "open" comes before the handshake
+    bus.emitter.on("open", lambda: hass.loop.call_soon_threadsafe(_opened))
+    bus.emitter.on("close", lambda: dispatcher_send(hass, connection_signal(entry)))
 
     async def _connect_later() -> None:
         try:
