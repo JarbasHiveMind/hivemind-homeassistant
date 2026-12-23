@@ -71,17 +71,15 @@ async def test_stale_legacy_audio_key_is_ignored(hass):
     assert hass.states.async_entity_ids("media_player")
 
 
-async def test_unload_closes_bus_and_clears_data(hass):
+async def test_unload_closes_the_bus(hass):
     fake = FakeHiveBus()
     entry = await _setup(hass, fake, "agent")
-    assert hass.data["hivemind"].get(entry.entry_id) is not None
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
 
     assert entry.state is ConfigEntryState.NOT_LOADED
     assert not fake.handshake_event.is_set()  # close() was called
-    assert hass.data["hivemind"].get(entry.entry_id) is None
 
 
 async def test_reload_does_not_duplicate_handlers(hass):

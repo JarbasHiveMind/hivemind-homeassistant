@@ -6,6 +6,7 @@ the entities registered, so entity state logic can be exercised deterministicall
 
 import threading
 
+from hivemind_bus_client.message import HiveMessage, HiveMessageType
 from ovos_bus_client.message import Message
 from pyee import EventEmitter
 
@@ -41,10 +42,12 @@ class FakeHiveBus:
 
     # -- emission -------------------------------------------------------------
     def emit_mycroft(self, message) -> None:
-        self.emitted.append(message)
+        self.emit(HiveMessage(HiveMessageType.BUS, message))
 
     def emit(self, message) -> None:
-        self.emitted.append(message)
+        self.emitted.append(message.payload)
+        # the real client shows each message to its own handlers first
+        self.inject(message.payload.msg_type, message.payload.data)
 
     # -- lifecycle ------------------------------------------------------------
     def connect(self, *args, **kwargs) -> None:

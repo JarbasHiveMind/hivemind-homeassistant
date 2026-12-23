@@ -1,34 +1,77 @@
-"""HiveMind buttons: reconnect, system reboot/shutdown, OVOS restart, listen, stop."""
+"""Buttons: reconnect, and commands for the device."""
 
 import asyncio
 import itertools
 import logging
+from dataclasses import dataclass
 
-from homeassistant.components.button import ButtonEntity
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.components.button import ButtonEntity, ButtonEntityDescription
 from homeassistant.core import HomeAssistant
-from ovos_bus_client.message import Message
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .entity import HiveMindEntity
+from . import HiveMindConfigEntry
+from .entity import VOICE, BusFields, HiveMindEntity, add_described
 
 _LOGGER = logging.getLogger(__name__)
 
 
+@dataclass(frozen=True, kw_only=True)
+class HiveMindButtonDescription(BusFields, ButtonEntityDescription):
+    """A button, and the message that it sends."""
+
+    message: str = ""
+
+
+RECONNECT = HiveMindButtonDescription(
+    key="reconnect-button", name="Reconnect to HiveMind", icon="mdi:dots-hexagon"
+)
+
+BUTTONS = (
+    HiveMindButtonDescription(
+        key="stop-button",
+        name="Stop",
+        message="mycroft.stop",
+        icon="mdi:stop-circle",
+    ),
+    HiveMindButtonDescription(
+        key="reboot-button",
+        name="Reboot Device",
+        message="system.reboot",
+        icon="mdi:restart-alert",
+    ),
+    HiveMindButtonDescription(
+        key="restart-button",
+        name="Restart OVOS",
+        message="system.mycroft.service.restart",
+        icon="mdi:restart",
+    ),
+    HiveMindButtonDescription(
+        key="shutdown-button",
+        name="Shutdown Device",
+        message="system.shutdown",
+        icon="mdi:power",
+    ),
+    HiveMindButtonDescription(
+        key="listen-button",
+        name="Start Listening",
+        device_types=VOICE,
+        message="mycroft.mic.listen",
+        icon="mdi:microphone",
+    ),
+)
+
+
+class HiveMindButton(HiveMindEntity, ButtonEntity):
+    """Sends one message to the device."""
+
+    async def async_press(self) -> None:
+        self._send(self.entity_description.message)
+
+
 class HiveMindConnectionButton(HiveMindEntity, ButtonEntity):
-    """Reconnect to HiveMind."""
+    """Reconnects, so it is also available without a connection."""
 
-    @property
-    def available(self) -> bool:
-        # Stay pressable while disconnected — this is how you reconnect.
-        return True
-
-    @property
-    def name(self):
-        return f"Reconnect to HiveMind ({self._name})"
-
-    @property
-    def unique_id(self) -> str | None:
-        return self._uid("reconnect-button")
+    available = True
 
     async def async_press(self) -> None:
         """Reconnect to HiveMind. A press during a reconnect changes nothing."""
@@ -36,10 +79,6 @@ class HiveMindConnectionButton(HiveMindEntity, ButtonEntity):
         data = entry.runtime_data
         if data.reconnect and not data.reconnect.done():
             return
-        _LOGGER.info(
-            "HiveMind Reconnection Button pressed: %s",
-            "Connected" if self.bus.handshake_event.is_set() else "Disconnected",
-        )
         data.reconnect = entry.async_create_background_task(
             self.hass, self._reconnect(), "hivemind reconnect"
         )
@@ -65,132 +104,12 @@ class HiveMindConnectionButton(HiveMindEntity, ButtonEntity):
                         "connection attempt to end before reconnecting"
                     )
                 await asyncio.sleep(1)
-    @property
-    def icon(self) -> str | None:
-        return "mdi:dots-hexagon"
-
-
-class HiveMindSystemRebootButton(HiveMindEntity, ButtonEntity):
-    """Reboot the device via ovos-PHAL-plugin-system."""
-
-    @property
-    def name(self):
-        return f"Reboot Device ({self._name})"
-
-    @property
-    def unique_id(self) -> str | None:
-        return self._uid("reboot-button")
-
-    def press(self) -> None:
-        self.bus.emit_mycroft(Message("system.reboot"))
-        _LOGGER.info("HiveMind Reboot Button pressed!")
-
-    @property
-    def icon(self) -> str | None:
-        return "mdi:restart-alert"
-
-
-class HiveMindSystemShutdownButton(HiveMindEntity, ButtonEntity):
-    """Shut down the device via ovos-PHAL-plugin-system."""
-
-    @property
-    def name(self):
-        return f"Shutdown Device ({self._name})"
-
-    @property
-    def unique_id(self) -> str | None:
-        return self._uid("shutdown-button")
-
-    def press(self) -> None:
-        self.bus.emit_mycroft(Message("system.shutdown"))
-        _LOGGER.info("HiveMind Shutdown Button pressed!")
-
-    @property
-    def icon(self) -> str | None:
-        return "mdi:power"
-
-
-class HiveMindRestartButton(HiveMindEntity, ButtonEntity):
-    """Restart OVOS via ovos-PHAL-plugin-system."""
-
-    @property
-    def name(self):
-        return f"Restart OVOS ({self._name})"
-
-    @property
-    def unique_id(self) -> str | None:
-        return self._uid("restart-button")
-
-    def press(self) -> None:
-        self.bus.emit_mycroft(Message("system.mycroft.service.restart"))
-        _LOGGER.info("HiveMind OVOS Restart Button pressed!")
-
-    @property
-    def icon(self) -> str | None:
-        return "mdi:restart"
-
-
-class HiveMindMicListenButton(HiveMindEntity, ButtonEntity):
-    """Trigger microphone listening on the device."""
-
-    @property
-    def name(self):
-        return f"Start Listening ({self._name})"
-
-    @property
-    def unique_id(self) -> str | None:
-        return self._uid("listen-button")
-
-    def press(self) -> None:
-        _LOGGER.info("HiveMind Listen Button pressed")
-        self.bus.emit_mycroft(Message("mycroft.mic.listen"))
-
-    @property
-    def icon(self) -> str | None:
-        return "mdi:microphone"
-
-
-class HiveMindStopButton(HiveMindEntity, ButtonEntity):
-    """Send a stop signal to the device."""
-
-    @property
-    def name(self):
-        return f"Stop ({self._name})"
-
-    @property
-    def unique_id(self) -> str | None:
-        return self._uid("stop-button")
-
-    def press(self) -> None:
-        _LOGGER.info("HiveMind Stop Button pressed")
-        self.bus.emit_mycroft(Message("mycroft.stop"))
-
-    @property
-    def icon(self) -> str | None:
-        return "mdi:stop-circle"
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities,
-):
-    """Set up the buttons from a config entry."""
-    name = entry.data.get("name", "unnamed device")
-    site_id = entry.data.get("site_id", "unknown")
-    device_type = entry.data.get("device_type", "voice_assistant")
-
-    buttons = [
-        HiveMindConnectionButton(bus=entry.hm_bus, name=name, site_id=site_id),
-        HiveMindStopButton(bus=entry.hm_bus, name=name, site_id=site_id),
-        HiveMindSystemRebootButton(bus=entry.hm_bus, name=name, site_id=site_id),
-        HiveMindRestartButton(bus=entry.hm_bus, name=name, site_id=site_id),
-        HiveMindSystemShutdownButton(bus=entry.hm_bus, name=name, site_id=site_id),
-    ]
-
-    if device_type == "voice_assistant":
-        buttons.append(
-            HiveMindMicListenButton(bus=entry.hm_bus, name=name, site_id=site_id)
-        )
-
-    async_add_entities(buttons)
+    entry: HiveMindConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    async_add_entities([HiveMindConnectionButton(entry, RECONNECT)])
+    add_described(HiveMindButton, BUTTONS, entry, async_add_entities)

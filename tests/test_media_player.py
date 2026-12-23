@@ -34,8 +34,9 @@ async def test_position_moves_between_polls(hass, freezer):
     assert attrs["media_position"] + elapsed.total_seconds() == 50
     assert attrs["media_position_updated_at"] == reported
 
-    entity = hass.data["entity_components"]["media_player"].get_entity(mp)
-    await entity.async_media_seek(12.5)
+    await hass.services.async_call(
+        "media_player", "media_seek", {"entity_id": mp, "seek_position": 12.5}, blocking=True
+    )
 
     attrs = hass.states.get(mp).attributes
     assert attrs["media_position"] == 12.5
@@ -122,13 +123,15 @@ async def test_polls_with_the_same_answer_change_no_state(hass, freezer, status)
 
 @pytest.mark.parametrize("resume", ["home_assistant", "push", "poll"])
 async def test_resume_does_not_add_the_pause(hass, freezer, resume):
-    fake, mp, entity = await _player(hass)
+    fake, mp, _ = await _player(hass)
     fake.inject("ovos.common_play.player.state", {"state": 2})
     await hass.async_block_till_done()
     freezer.tick(timedelta(seconds=60))
 
     if resume == "home_assistant":
-        await entity.async_media_play()
+        await hass.services.async_call(
+            "media_player", "media_play", {"entity_id": mp}, blocking=True
+        )
     elif resume == "push":
         fake.inject("ovos.common_play.player.state", {"state": 1})
     else:

@@ -1,58 +1,39 @@
-"""HiveMind notify entity: speak text on the device via TTS."""
+"""Notify: speak a text on the device."""
 
-import logging
+from dataclasses import dataclass
 
-from hivemind_bus_client.message import HiveMessage, HiveMessageType
-from homeassistant.components.notify import NotifyEntity
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.components.notify import NotifyEntity, NotifyEntityDescription
 from homeassistant.core import HomeAssistant
-from ovos_bus_client import Message
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .entity import HiveMindEntity
+from . import HiveMindConfigEntry
+from .entity import AUDIO, BusFields, HiveMindEntity, add_described
 
-_LOGGER = logging.getLogger(__name__)
+
+@dataclass(frozen=True, kw_only=True)
+class HiveMindNotifyDescription(BusFields, NotifyEntityDescription):
+    """A way to send a text to the device."""
+
+
+NOTIFIERS = (
+    HiveMindNotifyDescription(
+        key="notify", name="Speak", device_types=AUDIO, icon="mdi:robot-outline"
+    ),
+)
 
 
 class HiveMindNotifier(HiveMindEntity, NotifyEntity):
-    """Speak a notification on the HiveMind device."""
+    """Speaks a notification."""
 
     _attr_has_entity_name = True
 
-    @property
-    def name(self):
-        return f"Speak ({self._name})"
-
-    @property
-    def unique_id(self) -> str | None:
-        return self._uid("notify")
-
-    @property
-    def icon(self) -> str | None:
-        return "mdi:robot-outline"
-
-    def speak(self, utterance: str):
-        payload = HiveMessage(HiveMessageType.BUS, Message("speak", {"utterance": utterance}))
-        try:
-            _LOGGER.debug("HiveMind Message: %s", payload.serialize())
-            self.bus.emit(payload)
-        except Exception:
-            _LOGGER.exception("Error from HiveMind messagebus")
-
-    def send_message(self, message: str, title: str | None = None) -> None:
-        """Send a message."""
-        if title:
-            self.speak(title)
-        self.speak(message)
+    async def async_send_message(self, message: str, title: str | None = None) -> None:
+        self._send("speak", {"utterance": message})
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities,
-):
-    """Set up the notify entity from a config entry."""
-    name = entry.data.get("name", "unnamed device")
-    site_id = entry.data.get("site_id", "unknown")
-    async_add_entities(
-        [HiveMindNotifier(bus=entry.hm_bus, name=name, site_id=site_id)]
-    )
+    entry: HiveMindConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    add_described(HiveMindNotifier, NOTIFIERS, entry, async_add_entities)

@@ -1,241 +1,103 @@
-"""HiveMind switches: SSH, volume mute, microphone mute, and sleep mode."""
+"""Switches: SSH, volume mute, microphone mute and sleep mode."""
 
-import logging
+from dataclasses import dataclass
 
-from homeassistant.components.switch import SwitchDeviceClass, SwitchEntity
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.components.switch import (
+    SwitchDeviceClass,
+    SwitchEntity,
+    SwitchEntityDescription,
+)
 from homeassistant.core import HomeAssistant
-from ovos_bus_client.message import Message
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .entity import HiveMindEntity
-
-_LOGGER = logging.getLogger(__name__)
-
-
-class HiveMindSSHSwitch(HiveMindEntity, SwitchEntity):
-    """Control SSH via ovos-PHAL-plugin-system."""
-
-    _attr_device_class = SwitchDeviceClass.SWITCH
-
-    def __init__(self, bus, site_id: str, name: str, **kwargs) -> None:
-        super().__init__(bus, site_id, name, **kwargs)
-        self._enabled = False
-
-    def _subscribe(self) -> None:
-        self._register("system.ssh.status.response", self.handle_ssh_status)
-        self._register("system.ssh.enabled", self.handle_ssh_enabled)
-        self._register("system.ssh.disabled", self.handle_ssh_disabled)
-
-    @property
-    def name(self):
-        return f"SSH Service ({self._name})"
-
-    @property
-    def unique_id(self) -> str | None:
-        return self._uid("ssh-switch")
-
-    async def async_update(self):
-        if self.available:
-            self.bus.emit_mycroft(Message("system.ssh.status"))
-
-    def handle_ssh_status(self, message: Message):
-        self._enabled = message.data.get("enabled", False)
-        self.schedule_update_ha_state()
-
-    def handle_ssh_enabled(self, message: Message):
-        self._enabled = True
-        self.schedule_update_ha_state()
-
-    def handle_ssh_disabled(self, message: Message):
-        self._enabled = False
-        self.schedule_update_ha_state()
-
-    @property
-    def is_on(self) -> bool:
-        return self._enabled
-
-    async def async_turn_on(self, **kwargs):
-        self.bus.emit_mycroft(Message("system.ssh.enable"))
-
-    async def async_turn_off(self, **kwargs):
-        self.bus.emit_mycroft(Message("system.ssh.disable"))
-
-    @property
-    def icon(self) -> str | None:
-        return "mdi:remote-desktop"
+from . import HiveMindConfigEntry
+from .entity import AUDIO, VOICE, BusFields, HiveMindEntity, add_described
 
 
-class HiveMindVolumeMuteSwitch(HiveMindEntity, SwitchEntity):
-    """Control volume mute via ovos-PHAL-plugin-alsa."""
+@dataclass(frozen=True, kw_only=True)
+class HiveMindSwitchDescription(BusFields, SwitchEntityDescription):
+    """A switch, and the messages that turn it on and off."""
 
-    _attr_device_class = SwitchDeviceClass.SWITCH
+    device_class: SwitchDeviceClass = SwitchDeviceClass.SWITCH
+    turn_on: str
+    turn_off: str
 
-    def __init__(self, bus, site_id: str, name: str, **kwargs) -> None:
-        super().__init__(bus, site_id, name, **kwargs)
-        self._muted = False
 
-    def _subscribe(self) -> None:
-        self._register("mycroft.volume.get.response", self.handle_mute_status)
-        self._register("mycroft.volume.mute", self.handle_mute_enabled)
-        self._register("mycroft.volume.unmute", self.handle_mute_disabled)
+# The client shows each message that it sends to its own handlers too, so a
+# switch that reads its own command changes at once.
+SWITCHES = (
+    HiveMindSwitchDescription(
+        key="ssh-switch",
+        name="SSH Service",
+        poll="system.ssh.status",
+        read={
+            "system.ssh.status.response": lambda data: data.get("enabled", False),
+            "system.ssh.enabled": lambda data: True,
+            "system.ssh.disabled": lambda data: False,
+        },
+        turn_on="system.ssh.enable",
+        turn_off="system.ssh.disable",
+        icon="mdi:remote-desktop",
+    ),
+    HiveMindSwitchDescription(
+        key="volume-mute-switch",
+        name="Volume Mute",
+        device_types=AUDIO,
+        poll="mycroft.volume.get",
+        read={
+            "mycroft.volume.get.response": lambda data: data.get("muted", False),
+            "mycroft.volume.mute": lambda data: True,
+            "mycroft.volume.unmute": lambda data: False,
+        },
+        turn_on="mycroft.volume.mute",
+        turn_off="mycroft.volume.unmute",
+        icons={True: "mdi:volume-mute", False: "mdi:volume-high"},
+    ),
+    HiveMindSwitchDescription(
+        key="mic-mute-switch",
+        name="Microphone Mute",
+        device_types=VOICE,
+        poll="mycroft.mic.get_status",
+        read={"mycroft.mic.get_status.response": lambda data: data.get("muted", False)},
+        turn_on="mycroft.mic.mute",
+        turn_off="mycroft.mic.unmute",
+        icons={True: "mdi:microphone-off", False: "mdi:microphone"},
+    ),
+    HiveMindSwitchDescription(
+        key="sleep-switch",
+        name="Sleep Mode",
+        device_types=VOICE,
+        poll="recognizer_loop:state.get",
+        read={
+            "recognizer_loop:state": lambda data: data.get("state") == "sleeping",
+            "recognizer_loop:sleep": lambda data: True,
+            "recognizer_loop:wake_up": lambda data: False,
+            "recognizer_loop:awoken": lambda data: False,
+        },
+        turn_on="recognizer_loop:sleep",
+        turn_off="recognizer_loop:wake_up",
+        icons={True: "mdi:sleep", False: "mdi:sleep-off"},
+    ),
+)
 
-    @property
-    def name(self):
-        return f"Volume Mute ({self._name})"
 
-    @property
-    def unique_id(self) -> str | None:
-        return self._uid("volume-mute-switch")
-
-    async def async_update(self):
-        if self.available:
-            self.bus.emit_mycroft(Message("mycroft.volume.get"))
-
-    def handle_mute_status(self, message: Message):
-        self._muted = message.data.get("muted", False)
-        self.schedule_update_ha_state()
-
-    def handle_mute_enabled(self, message: Message):
-        self._muted = True
-        self.schedule_update_ha_state()
-
-    def handle_mute_disabled(self, message: Message):
-        self._muted = False
-        self.schedule_update_ha_state()
+class HiveMindSwitch(HiveMindEntity, SwitchEntity):
+    """A setting of the device that is on or off."""
 
     @property
     def is_on(self) -> bool:
-        return self._muted
+        return self._value
 
-    async def async_turn_on(self, **kwargs):
-        self.bus.emit_mycroft(Message("mycroft.volume.mute"))
+    async def async_turn_on(self, **kwargs) -> None:
+        self._send(self.entity_description.turn_on)
 
-    async def async_turn_off(self, **kwargs):
-        self.bus.emit_mycroft(Message("mycroft.volume.unmute"))
-
-    @property
-    def icon(self) -> str | None:
-        return "mdi:volume-mute" if self._muted else "mdi:volume-high"
-
-
-class HiveMindMicMuteSwitch(HiveMindEntity, SwitchEntity):
-    """Control microphone mute via ovos-dinkum-listener."""
-
-    _attr_device_class = SwitchDeviceClass.SWITCH
-
-    def __init__(self, bus, site_id: str, name: str, **kwargs) -> None:
-        super().__init__(bus, site_id, name, **kwargs)
-        self._muted = False
-
-    def _subscribe(self) -> None:
-        self._register("mycroft.mic.get_status.response", self.handle_mute_status)
-
-    @property
-    def name(self):
-        return f"Microphone Mute ({self._name})"
-
-    @property
-    def unique_id(self) -> str | None:
-        return self._uid("mic-mute-switch")
-
-    async def async_update(self):
-        if self.available:
-            self.bus.emit_mycroft(Message("mycroft.mic.get_status"))
-
-    def handle_mute_status(self, message: Message):
-        self._muted = message.data.get("muted", False)
-        self.schedule_update_ha_state()
-
-    @property
-    def is_on(self) -> bool:
-        return self._muted
-
-    async def async_turn_on(self, **kwargs):
-        self.bus.emit_mycroft(Message("mycroft.mic.mute"))
-
-    async def async_turn_off(self, **kwargs):
-        self.bus.emit_mycroft(Message("mycroft.mic.unmute"))
-
-    @property
-    def icon(self) -> str | None:
-        return "mdi:microphone-off" if self._muted else "mdi:microphone"
-
-
-class HiveMindSleepModeSwitch(HiveMindEntity, SwitchEntity):
-    """Control sleep mode via ovos-dinkum-listener."""
-
-    _attr_device_class = SwitchDeviceClass.SWITCH
-
-    def __init__(self, bus, site_id: str, name: str, **kwargs) -> None:
-        super().__init__(bus, site_id, name, **kwargs)
-        self._sleeping = False
-
-    def _subscribe(self) -> None:
-        self._register("recognizer_loop:state", self.handle_sleep_status)
-        self._register("recognizer_loop:sleep", self.handle_sleep_enabled)
-        self._register("recognizer_loop:awoken", self.handle_sleep_disabled)
-
-    @property
-    def name(self):
-        return f"Sleep Mode ({self._name})"
-
-    @property
-    def unique_id(self) -> str | None:
-        return self._uid("sleep-switch")
-
-    async def async_update(self):
-        if self.available:
-            self.bus.emit_mycroft(Message("recognizer_loop:state.get"))
-
-    def handle_sleep_status(self, message: Message):
-        self._sleeping = message.data.get("state", "wakeword") == "sleeping"
-        self.schedule_update_ha_state()
-
-    def handle_sleep_enabled(self, message: Message):
-        self._sleeping = True
-        self.schedule_update_ha_state()
-
-    def handle_sleep_disabled(self, message: Message):
-        self._sleeping = False
-        self.schedule_update_ha_state()
-
-    @property
-    def is_on(self) -> bool:
-        return self._sleeping
-
-    async def async_turn_on(self, **kwargs):
-        self._sleeping = True
-        self.bus.emit_mycroft(Message("recognizer_loop:sleep"))
-
-    async def async_turn_off(self, **kwargs):
-        self._sleeping = False
-        self.bus.emit_mycroft(Message("recognizer_loop:wake_up"))
-
-    @property
-    def icon(self) -> str | None:
-        return "mdi:sleep" if self._sleeping else "mdi:sleep-off"
+    async def async_turn_off(self, **kwargs) -> None:
+        self._send(self.entity_description.turn_off)
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities,
-):
-    """Set up the switches from a config entry."""
-    name = entry.data.get("name", "unnamed device")
-    site_id = entry.data.get("site_id", "unknown")
-    device_type = entry.data.get("device_type", "voice_assistant")
-
-    switches = [HiveMindSSHSwitch(bus=entry.hm_bus, name=name, site_id=site_id)]
-
-    if device_type in ["voice_assistant", "media_player"]:
-        switches.append(
-            HiveMindVolumeMuteSwitch(bus=entry.hm_bus, name=name, site_id=site_id)
-        )
-        if device_type == "voice_assistant":
-            switches += [
-                HiveMindMicMuteSwitch(bus=entry.hm_bus, name=name, site_id=site_id),
-                HiveMindSleepModeSwitch(bus=entry.hm_bus, name=name, site_id=site_id),
-            ]
-
-    async_add_entities(switches)
+    entry: HiveMindConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    add_described(HiveMindSwitch, SWITCHES, entry, async_add_entities)

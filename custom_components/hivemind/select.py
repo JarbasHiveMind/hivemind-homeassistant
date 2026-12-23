@@ -1,73 +1,63 @@
-"""HiveMind select: listening mode (via ovos-dinkum-listener)."""
+"""Select: how the listener waits for speech."""
 
-import logging
+from dataclasses import dataclass
 
-from homeassistant.components.select import SelectEntity
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.components.select import SelectEntity, SelectEntityDescription
 from homeassistant.core import HomeAssistant
-from ovos_bus_client.message import Message
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .entity import HiveMindEntity
+from . import HiveMindConfigEntry
+from .entity import VOICE, BusFields, HiveMindEntity, add_described
 
-_LOGGER = logging.getLogger(__name__)
+
+@dataclass(frozen=True, kw_only=True)
+class HiveMindSelectDescription(BusFields, SelectEntityDescription):
+    """A choice, and the message and field that set it."""
+
+    set_message: str
+    set_field: str
 
 
-class HiveMindListeningMode(HiveMindEntity, SelectEntity):
-    """Control the listening mode via ovos-dinkum-listener."""
+def _listening_mode(data: dict) -> str | None:
+    mode = data.get("mode", "wakeword")
+    return None if mode == "sleeping" else mode  # the mode comes back after the sleep
 
-    def __init__(self, bus, site_id: str, name: str, **kwargs) -> None:
-        super().__init__(bus, site_id, name, **kwargs)
-        self._mode = "wakeword"
 
-    def _subscribe(self) -> None:
-        self._register("recognizer_loop:state", self.handle_loop_status)
+SELECTS = (
+    HiveMindSelectDescription(
+        key="listen-mode",
+        name="Listening Mode",
+        device_types=VOICE,
+        options=["wakeword", "continuous", "hybrid"],
+        initial="wakeword",
+        poll="recognizer_loop:state.get",
+        read={"recognizer_loop:state": _listening_mode},
+        set_message="recognizer_loop:state.set",
+        set_field="mode",
+        icon="mdi:microphone-message",
+        icons={
+            "hybrid": "mdi:microphone-plus",
+            "continuous": "mdi:microphone-settings",
+        },
+    ),
+)
 
-    @property
-    def name(self):
-        return f"Listening Mode ({self._name})"
 
-    @property
-    def unique_id(self) -> str | None:
-        return self._uid("listen-mode")
-
-    async def async_update(self):
-        if self.available:
-            self.bus.emit_mycroft(Message("recognizer_loop:state.get"))
-
-    def handle_loop_status(self, message: Message):
-        mode = message.data.get("mode", "wakeword")
-        if mode != "sleeping":
-            self._mode = mode
-            self.schedule_update_ha_state()
+class HiveMindSelect(HiveMindEntity, SelectEntity):
+    """A setting of the device with some options."""
 
     @property
     def current_option(self) -> str:
-        return self._mode
-
-    @property
-    def options(self) -> list[str]:
-        return ["wakeword", "continuous", "hybrid"]
+        return self._value
 
     async def async_select_option(self, option: str) -> None:
-        self.bus.emit_mycroft(Message("recognizer_loop:state.set", {"mode": option}))
-
-    @property
-    def icon(self) -> str | None:
-        if self._mode == "hybrid":
-            return "mdi:microphone-plus"
-        if self._mode == "continuous":
-            return "mdi:microphone-settings"
-        return "mdi:microphone-message"
+        description = self.entity_description
+        self._send(description.set_message, {description.set_field: option})
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities,
-):
-    """Set up the listening-mode select from a config entry."""
-    name = entry.data.get("name", "unnamed device")
-    site_id = entry.data.get("site_id", "unknown")
-    async_add_entities(
-        [HiveMindListeningMode(bus=entry.hm_bus, name=name, site_id=site_id)]
-    )
+    entry: HiveMindConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    add_described(HiveMindSelect, SELECTS, entry, async_add_entities)
