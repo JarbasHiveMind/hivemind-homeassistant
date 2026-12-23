@@ -19,7 +19,7 @@ random session per reconnection, and `hivemind-core` only permits the
 that session, so provision the client with `--admin`:
 
 ```bash
-hivemind-core add-client --admin
+hivemind-core add-client --admin true
 ```
 
 ## The allowlist
