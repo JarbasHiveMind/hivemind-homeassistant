@@ -1,11 +1,11 @@
 {
  "agent": {
   "switch.living_room_ssh_service_living_room": {
-   "unique_id": "hm-ssh-switch-Living-Room-test",
+   "unique_id": "entry-ssh-switch",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room SSH Service (Living-Room)",
@@ -65,11 +65,11 @@
    ]
   },
   "binary_sensor.living_room_connection_status_living_room": {
-   "unique_id": "hm-connection-status-Living-Room-test",
+   "unique_id": "entry-connection-status",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Connection Status (Living-Room)",
@@ -85,11 +85,11 @@
    "actions": []
   },
   "binary_sensor.living_room_ovos_phal_alive_living_room": {
-   "unique_id": "hm-alive-sensor-PHAL-Living-Room-test",
+   "unique_id": "entry-alive-sensor-PHAL",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room ovos-PHAL Alive (Living-Room)",
@@ -118,11 +118,11 @@
    "actions": []
   },
   "binary_sensor.living_room_ovos_phal_ready_living_room": {
-   "unique_id": "hm-ready-sensor-PHAL-Living-Room-test",
+   "unique_id": "entry-ready-sensor-PHAL",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room ovos-PHAL Ready (Living-Room)",
@@ -147,11 +147,11 @@
    "actions": []
   },
   "button.living_room_reconnect_to_hivemind_living_room": {
-   "unique_id": "hm-reconnect-button-Living-Room-test",
+   "unique_id": "entry-reconnect-button",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Reconnect to HiveMind (Living-Room)",
@@ -167,11 +167,11 @@
    "actions": []
   },
   "button.living_room_stop_living_room": {
-   "unique_id": "hm-stop-button-Living-Room-test",
+   "unique_id": "entry-stop-button",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Stop (Living-Room)",
@@ -201,11 +201,11 @@
    ]
   },
   "button.living_room_reboot_device_living_room": {
-   "unique_id": "hm-reboot-button-Living-Room-test",
+   "unique_id": "entry-reboot-button",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Reboot Device (Living-Room)",
@@ -235,11 +235,11 @@
    ]
   },
   "button.living_room_restart_ovos_living_room": {
-   "unique_id": "hm-restart-button-Living-Room-test",
+   "unique_id": "entry-restart-button",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Restart OVOS (Living-Room)",
@@ -269,11 +269,11 @@
    ]
   },
   "button.living_room_shutdown_device_living_room": {
-   "unique_id": "hm-shutdown-button-Living-Room-test",
+   "unique_id": "entry-shutdown-button",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Shutdown Device (Living-Room)",
@@ -305,11 +305,11 @@
  },
  "media_player": {
   "switch.living_room_ssh_service_living_room": {
-   "unique_id": "hm-ssh-switch-Living-Room-test",
+   "unique_id": "entry-ssh-switch",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room SSH Service (Living-Room)",
@@ -369,11 +369,11 @@
    ]
   },
   "switch.living_room_volume_mute_living_room": {
-   "unique_id": "hm-volume-mute-switch-Living-Room-test",
+   "unique_id": "entry-volume-mute-switch",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Volume Mute (Living-Room)",
@@ -433,11 +433,11 @@
    ]
   },
   "binary_sensor.living_room_connection_status_living_room": {
-   "unique_id": "hm-connection-status-Living-Room-test",
+   "unique_id": "entry-connection-status",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Connection Status (Living-Room)",
@@ -453,11 +453,11 @@
    "actions": []
   },
   "binary_sensor.living_room_speaking_living_room": {
-   "unique_id": "hm-speaking-status-Living-Room-test",
+   "unique_id": "entry-speaking-status",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Speaking (Living-Room)",
@@ -482,11 +482,11 @@
    "actions": []
   },
   "binary_sensor.living_room_ovos_phal_alive_living_room": {
-   "unique_id": "hm-alive-sensor-PHAL-Living-Room-test",
+   "unique_id": "entry-alive-sensor-PHAL",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room ovos-PHAL Alive (Living-Room)",
@@ -515,11 +515,11 @@
    "actions": []
   },
   "binary_sensor.living_room_ovos_phal_ready_living_room": {
-   "unique_id": "hm-ready-sensor-PHAL-Living-Room-test",
+   "unique_id": "entry-ready-sensor-PHAL",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room ovos-PHAL Ready (Living-Room)",
@@ -544,11 +544,11 @@
    "actions": []
   },
   "binary_sensor.living_room_ovos_audio_alive_living_room": {
-   "unique_id": "hm-alive-sensor-audio-Living-Room-test",
+   "unique_id": "entry-alive-sensor-audio",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room ovos-audio Alive (Living-Room)",
@@ -573,11 +573,11 @@
    "actions": []
   },
   "binary_sensor.living_room_ovos_audio_ready_living_room": {
-   "unique_id": "hm-ready-sensor-audio-Living-Room-test",
+   "unique_id": "entry-ready-sensor-audio",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room ovos-audio Ready (Living-Room)",
@@ -602,11 +602,11 @@
    "actions": []
   },
   "button.living_room_reconnect_to_hivemind_living_room": {
-   "unique_id": "hm-reconnect-button-Living-Room-test",
+   "unique_id": "entry-reconnect-button",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Reconnect to HiveMind (Living-Room)",
@@ -622,11 +622,11 @@
    "actions": []
   },
   "button.living_room_stop_living_room": {
-   "unique_id": "hm-stop-button-Living-Room-test",
+   "unique_id": "entry-stop-button",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Stop (Living-Room)",
@@ -656,11 +656,11 @@
    ]
   },
   "button.living_room_reboot_device_living_room": {
-   "unique_id": "hm-reboot-button-Living-Room-test",
+   "unique_id": "entry-reboot-button",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Reboot Device (Living-Room)",
@@ -690,11 +690,11 @@
    ]
   },
   "button.living_room_restart_ovos_living_room": {
-   "unique_id": "hm-restart-button-Living-Room-test",
+   "unique_id": "entry-restart-button",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Restart OVOS (Living-Room)",
@@ -724,11 +724,11 @@
    ]
   },
   "button.living_room_shutdown_device_living_room": {
-   "unique_id": "hm-shutdown-button-Living-Room-test",
+   "unique_id": "entry-shutdown-button",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Shutdown Device (Living-Room)",
@@ -758,11 +758,11 @@
    ]
   },
   "media_player.living_room_ocp_player_living_room": {
-   "unique_id": "hm-ocp-Living-Room-test",
+   "unique_id": "entry-ocp",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room OCP Player (Living-Room)",
@@ -1072,11 +1072,11 @@
    ]
   },
   "notify.living_room_speak_living_room": {
-   "unique_id": "hm-notify-Living-Room-test",
+   "unique_id": "entry-notify",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Speak (Living-Room)",
@@ -1110,11 +1110,11 @@
  },
  "voice_assistant": {
   "binary_sensor.living_room_connection_status_living_room": {
-   "unique_id": "hm-connection-status-Living-Room-test",
+   "unique_id": "entry-connection-status",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Connection Status (Living-Room)",
@@ -1130,11 +1130,11 @@
    "actions": []
   },
   "binary_sensor.living_room_speaking_living_room": {
-   "unique_id": "hm-speaking-status-Living-Room-test",
+   "unique_id": "entry-speaking-status",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Speaking (Living-Room)",
@@ -1159,11 +1159,11 @@
    "actions": []
   },
   "binary_sensor.living_room_ovos_phal_alive_living_room": {
-   "unique_id": "hm-alive-sensor-PHAL-Living-Room-test",
+   "unique_id": "entry-alive-sensor-PHAL",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room ovos-PHAL Alive (Living-Room)",
@@ -1192,11 +1192,11 @@
    "actions": []
   },
   "binary_sensor.living_room_ovos_phal_ready_living_room": {
-   "unique_id": "hm-ready-sensor-PHAL-Living-Room-test",
+   "unique_id": "entry-ready-sensor-PHAL",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room ovos-PHAL Ready (Living-Room)",
@@ -1221,11 +1221,11 @@
    "actions": []
   },
   "binary_sensor.living_room_ovos_audio_alive_living_room": {
-   "unique_id": "hm-alive-sensor-audio-Living-Room-test",
+   "unique_id": "entry-alive-sensor-audio",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room ovos-audio Alive (Living-Room)",
@@ -1250,11 +1250,11 @@
    "actions": []
   },
   "binary_sensor.living_room_ovos_audio_ready_living_room": {
-   "unique_id": "hm-ready-sensor-audio-Living-Room-test",
+   "unique_id": "entry-ready-sensor-audio",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room ovos-audio Ready (Living-Room)",
@@ -1279,11 +1279,11 @@
    "actions": []
   },
   "binary_sensor.living_room_ovos_core_alive_living_room": {
-   "unique_id": "hm-alive-sensor-skills-Living-Room-test",
+   "unique_id": "entry-alive-sensor-skills",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room ovos-core Alive (Living-Room)",
@@ -1308,11 +1308,11 @@
    "actions": []
   },
   "binary_sensor.living_room_ovos_core_ready_living_room": {
-   "unique_id": "hm-ready-sensor-skills-Living-Room-test",
+   "unique_id": "entry-ready-sensor-skills",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room ovos-core Ready (Living-Room)",
@@ -1337,11 +1337,11 @@
    "actions": []
   },
   "binary_sensor.living_room_ovos_listener_alive_living_room": {
-   "unique_id": "hm-alive-sensor-voice-Living-Room-test",
+   "unique_id": "entry-alive-sensor-voice",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room ovos-listener Alive (Living-Room)",
@@ -1366,11 +1366,11 @@
    "actions": []
   },
   "binary_sensor.living_room_ovos_listener_ready_living_room": {
-   "unique_id": "hm-ready-sensor-voice-Living-Room-test",
+   "unique_id": "entry-ready-sensor-voice",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room ovos-listener Ready (Living-Room)",
@@ -1395,11 +1395,11 @@
    "actions": []
   },
   "binary_sensor.living_room_ovos_gui_alive_living_room": {
-   "unique_id": "hm-alive-sensor-gui_service-Living-Room-test",
+   "unique_id": "entry-alive-sensor-gui_service",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room ovos-gui Alive (Living-Room)",
@@ -1424,11 +1424,11 @@
    "actions": []
   },
   "binary_sensor.living_room_ovos_gui_ready_living_room": {
-   "unique_id": "hm-ready-sensor-gui_service-Living-Room-test",
+   "unique_id": "entry-ready-sensor-gui_service",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room ovos-gui Ready (Living-Room)",
@@ -1453,11 +1453,11 @@
    "actions": []
   },
   "button.living_room_reconnect_to_hivemind_living_room": {
-   "unique_id": "hm-reconnect-button-Living-Room-test",
+   "unique_id": "entry-reconnect-button",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Reconnect to HiveMind (Living-Room)",
@@ -1473,11 +1473,11 @@
    "actions": []
   },
   "button.living_room_stop_living_room": {
-   "unique_id": "hm-stop-button-Living-Room-test",
+   "unique_id": "entry-stop-button",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Stop (Living-Room)",
@@ -1507,11 +1507,11 @@
    ]
   },
   "button.living_room_reboot_device_living_room": {
-   "unique_id": "hm-reboot-button-Living-Room-test",
+   "unique_id": "entry-reboot-button",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Reboot Device (Living-Room)",
@@ -1541,11 +1541,11 @@
    ]
   },
   "button.living_room_restart_ovos_living_room": {
-   "unique_id": "hm-restart-button-Living-Room-test",
+   "unique_id": "entry-restart-button",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Restart OVOS (Living-Room)",
@@ -1575,11 +1575,11 @@
    ]
   },
   "button.living_room_shutdown_device_living_room": {
-   "unique_id": "hm-shutdown-button-Living-Room-test",
+   "unique_id": "entry-shutdown-button",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Shutdown Device (Living-Room)",
@@ -1609,11 +1609,11 @@
    ]
   },
   "button.living_room_start_listening_living_room": {
-   "unique_id": "hm-listen-button-Living-Room-test",
+   "unique_id": "entry-listen-button",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Start Listening (Living-Room)",
@@ -1643,11 +1643,11 @@
    ]
   },
   "switch.living_room_ssh_service_living_room": {
-   "unique_id": "hm-ssh-switch-Living-Room-test",
+   "unique_id": "entry-ssh-switch",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room SSH Service (Living-Room)",
@@ -1707,11 +1707,11 @@
    ]
   },
   "switch.living_room_volume_mute_living_room": {
-   "unique_id": "hm-volume-mute-switch-Living-Room-test",
+   "unique_id": "entry-volume-mute-switch",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Volume Mute (Living-Room)",
@@ -1771,11 +1771,11 @@
    ]
   },
   "switch.living_room_microphone_mute_living_room": {
-   "unique_id": "hm-mic-mute-switch-Living-Room-test",
+   "unique_id": "entry-mic-mute-switch",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Microphone Mute (Living-Room)",
@@ -1827,11 +1827,11 @@
    ]
   },
   "switch.living_room_sleep_mode_living_room": {
-   "unique_id": "hm-sleep-switch-Living-Room-test",
+   "unique_id": "entry-sleep-switch",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Sleep Mode (Living-Room)",
@@ -1895,11 +1895,11 @@
    ]
   },
   "select.living_room_listening_mode_living_room": {
-   "unique_id": "hm-listen-mode-Living-Room-test",
+   "unique_id": "entry-listen-mode",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Listening Mode (Living-Room)",
@@ -1952,11 +1952,11 @@
    ]
   },
   "media_player.living_room_ocp_player_living_room": {
-   "unique_id": "hm-ocp-Living-Room-test",
+   "unique_id": "entry-ocp",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room OCP Player (Living-Room)",
@@ -2266,11 +2266,11 @@
    ]
   },
   "sensor.living_room_listen_state_living_room": {
-   "unique_id": "hm-listen-state-Living-Room-test",
+   "unique_id": "entry-listen-state",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Listen State (Living-Room)",
@@ -2325,11 +2325,11 @@
    "actions": []
   },
   "notify.living_room_speak_living_room": {
-   "unique_id": "hm-notify-Living-Room-test",
+   "unique_id": "entry-notify",
    "device": [
     [
      "hivemind",
-     "Living-Room-test-ws://testhub"
+     "entry"
     ]
    ],
    "name": "Living-Room Speak (Living-Room)",

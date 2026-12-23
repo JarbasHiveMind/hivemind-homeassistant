@@ -79,6 +79,9 @@ async def test_integration_connects_to_real_hub_and_speaks(hass, socket_enabled)
         SAT_KEY, password=SAT_PASSWORD, is_admin=True, allowed_types=ALLOWED
     )
     builder.start_all()
+    # the thread of this limit sleeps until the limit ends, and Home Assistant's
+    # check for lingering threads would find it
+    master.hm_protocol.handshake_timeout = 0
 
     entry = MockConfigEntry(
         domain="hivemind",
