@@ -67,6 +67,7 @@ class HiveMindEntity(Entity):
         )
         for message_type, read in self.entity_description.read.items():
             self._listen(message_type, partial(self._show, read))
+        refresh()
 
     def _listen(self, message_type: str, handler: Callable[[Message], None]) -> None:
         """Call the handler, on the thread of the client, until the entity is removed."""

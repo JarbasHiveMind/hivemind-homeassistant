@@ -191,13 +191,24 @@ async def async_setup_entry(hass: HomeAssistant, entry: HiveMindConfigEntry) -> 
 
     bus.emitter.on("auth_rejected", _refused)
 
+    waiting: asyncio.Task | None = None
+
     async def _show_connection() -> None:
-        if await hass.async_add_executor_job(bus.handshake_event.wait, _HANDSHAKE_SECONDS):
-            async_dispatcher_send(hass, connection_signal(entry))
+        # not a wait in an executor thread, which would delay a shutdown
+        for _ in range(_HANDSHAKE_SECONDS * 4):
+            if bus.handshake_event.is_set():
+                async_dispatcher_send(hass, connection_signal(entry))
+                return
+            await asyncio.sleep(0.25)
 
     @callback
     def _opened() -> None:
-        entry.async_create_background_task(hass, _show_connection(), "hivemind handshake")
+        nonlocal waiting
+        if waiting:
+            waiting.cancel()
+        waiting = entry.async_create_background_task(
+            hass, _show_connection(), "hivemind handshake"
+        )
 
     # on the thread of the client; "open" comes before the handshake
     bus.emitter.on("open", lambda: hass.loop.call_soon_threadsafe(_opened))
