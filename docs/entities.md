@@ -58,7 +58,7 @@ shows a connection again after the client connects again. In one test, with a sc
 answered in place of the OVOS device, this took 5 to 7 seconds.
 
 Some entities show a new state at once, before the device answers: **Volume Mute**,
-**Sleep Mode** and the media player. The next poll corrects them.
+**Sleep Mode**, with **Listen State**, and the media player. The next poll corrects them.
 
 ## Media player
 

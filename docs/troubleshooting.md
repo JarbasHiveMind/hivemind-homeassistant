@@ -39,13 +39,17 @@ The server removed the client, or the access key is wrong. The Home Assistant lo
 try again by itself. Correct the client on the server, then press **Reconnect to HiveMind**.
 To use a different access key or password, delete the entry and add it again.
 
-With a wrong password, the client keeps trying and **Connection Status** stays off.
+## Wrong password
+
+With a wrong password, the client tries for less than a minute. Then the server refuses it, the
+log of the server says `too many failed handshakes`, and the client stops. Correct the password
+on the server, then press **Reconnect to HiveMind**.
 
 ## Pinned key
 
 The server keeps the key of the first connection of a client. When you move or restore Home
 Assistant without the `<config>/hivemind` folder, run
-`hivemind-core reset-noise-pin <node_id>` on the server.
+`hivemind-core reset-noise-pin <node_id>` on the server. Then press **Reconnect to HiveMind**.
 
 ## Reconnect
 
@@ -67,7 +71,8 @@ A missing entity is a device type question: see [Entities](entities.md#list).
 | What you see | Cause | What to do |
 | :--- | :--- | :--- |
 | the error `Message not sent to HiveMind` | the client could not send | check the connection, then try again |
-| no error, and the server log says `policy denied` with a message type | the client does not have the type, or is not an admin | [allow the type](permissions.md#add-the-client) |
+| no error, and the server log says `policy denied` with a message type | the client does not have the type | [allow the type](permissions.md#add-the-client) |
+| no error, no `policy denied`, and the device ignores the command | the client is not an admin | `hivemind-core make-admin <node_id>` on the server, then press **Reconnect to HiveMind** |
 | no error, and nothing on the device | the OVOS service or plugin that handles the message does not run | check the **Alive** and **Ready** sensors and the OVOS logs |
 
 A switch that shows the new state does not prove that the server accepted the command, see

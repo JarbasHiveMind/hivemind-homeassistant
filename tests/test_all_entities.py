@@ -138,7 +138,9 @@ def test_the_permissions_page_lists_each_message_type_that_is_sent_and_no_other(
     page = re.sub(r"<!--.*?-->", "", page, flags=re.DOTALL)  # the agent hint
     command, section = page.split("## Message types")
     listed = set(re.findall(r"^\| `([^`]+)`", section.split("## Security")[0], re.MULTILINE))
-    allowed = set(re.findall(r"--allow (\S+)", command))
+    joined = command.replace("\\\n", " ")  # a shell command ends at a line without a backslash
+    add_client = re.search(r"^hivemind-core add-client.*", joined, re.MULTILINE)[0]
+    allowed = set(re.findall(r"--allow (\S+)", add_client))
     sent = {
         message_type
         for entities in EXPECTED.values()
