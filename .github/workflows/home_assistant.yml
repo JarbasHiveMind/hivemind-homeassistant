@@ -1,0 +1,17 @@
+name: Home Assistant
+
+on:
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+jobs:
+  home_assistant:
+    permissions:
+      contents: read
+    uses: OpenVoiceOS/gh-automations/.github/workflows/home-assistant-e2e.yml@dev
+    with:
+      custom_component: custom_components/hivemind
+      install_extras: "hivescope>=0.8.1a1"
+      # the conftest of tests/ is for the other test harness
+      test_path: "--confcutdir=tests/home_assistant tests/home_assistant"

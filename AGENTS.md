@@ -46,6 +46,9 @@ integration talks to it via `hivemind_bus_client`. Related repos:
   prerelease) and run
   `python3 -m pytest tests/e2e -o norecursedirs= -q`. This is what CI's `E2E`
   workflow does.
+- Tier 3 (`tests/home_assistant/`): the integration in a running Home Assistant, against a
+  real `hivemind-core` server. It is skipped without the container, see
+  [ha-testbed](https://github.com/OpenVoiceOS/ha-testbed#use-it-in-a-test).
 - Lint with `ruff check custom_components tests` (CI's `Lint` workflow).
   `Hassfest` and `HACS Validation` CI jobs check the manifest and HACS
   metadata — keep `manifest.json` and `hacs.json` valid.
