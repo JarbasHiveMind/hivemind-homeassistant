@@ -52,13 +52,13 @@ under [Permissions Required](#permissions-required).
 
 ### Prerelease requirement
 
-The integration requires `hivemind_bus_client>=1.2.11a2` and
+The integration requires `hivemind_bus_client>=1.3.7a1` and
 `ovos_utils>=0.15.4a1`, both prerelease floors. Home Assistant installs them
 when you add the integration. To install them by hand, plain `pip` and `uv` do
 not need a prerelease flag, because each requirement names a prerelease:
 
 ```bash
-pip install "hivemind_bus_client>=1.2.11a2" "ovos_utils>=0.15.4a1"
+pip install "hivemind_bus_client>=1.3.7a1" "ovos_utils>=0.15.4a1"
 ```
 
 ### Add the integration

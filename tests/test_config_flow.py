@@ -29,7 +29,7 @@ async def _submit(hass, *, handshake_ok=True, raises=False, user_input=None, see
             seen.append(data)
         if raises:
             raise ConnectionError("boom")
-        return handshake_ok
+        return None if handshake_ok else "invalid_auth"
 
     result = await hass.config_entries.flow.async_init(
         "hivemind", context={"source": "user"}

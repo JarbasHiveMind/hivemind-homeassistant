@@ -31,7 +31,7 @@ DATA = {
 
 
 def test_wrong_password_bounds_handshake_and_closes(hass):
-    """A never-completing handshake returns False promptly and closes the bus.
+    """A never-completing handshake is refused promptly and closes the bus.
 
     On v3 Noise a wrong password makes the hub close the socket cleanly, so the
     client never trips ``_auth_rejected`` and an unbounded wait would reconnect
@@ -54,7 +54,7 @@ def test_wrong_password_bounds_handshake_and_closes(hass):
         path = _identity_path(hass, DATA["access_key"])
         ok = config_flow._try_handshake(DATA, path)
 
-    assert ok is False
+    assert ok == "invalid_auth"
     assert seen["max_retries"] == 1, "handshake wait must be bounded, not infinite"
     assert close.called, "the validation client must be closed on failure"
 

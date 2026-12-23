@@ -7,6 +7,7 @@ the entities registered, so entity state logic can be exercised deterministicall
 import threading
 
 from ovos_bus_client.message import Message
+from pyee import EventEmitter
 
 
 class FakeHiveBus:
@@ -28,6 +29,7 @@ class FakeHiveBus:
         self.crypto_key = b"k"
         self.handlers: dict[str, list] = {}
         self.emitted: list = []
+        self.emitter = EventEmitter()
 
     # -- registration ---------------------------------------------------------
     def on_mycroft(self, event: str, handler) -> None:

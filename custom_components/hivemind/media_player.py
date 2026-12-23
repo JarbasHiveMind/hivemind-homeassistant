@@ -21,6 +21,7 @@ from homeassistant.components.media_player.const import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 from ovos_bus_client.message import Message
 from ovos_utils.ocp import (
@@ -245,8 +246,8 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         try:
             _LOGGER.debug("HiveMind Message: %s", payload)
             self.bus.emit(payload)
-        except Exception:
-            _LOGGER.exception("Error from HiveMind messagebus")
+        except Exception as err:
+            raise HomeAssistantError(f"Message not sent to HiveMind: {err}") from err
 
     ######
 

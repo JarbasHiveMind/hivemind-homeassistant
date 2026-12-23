@@ -9,7 +9,8 @@ from dataclasses import dataclass
 from hivemind_bus_client.client import HiveMessageBusClient
 from hivemind_bus_client.identity import NodeIdentity
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import issue_registry as ir
 from json_database import JsonStorage
 from ovos_utils.fakebus import FakeBus
 
@@ -137,10 +138,30 @@ async def async_setup_entry(hass: HomeAssistant, entry: HiveMindConfigEntry) -> 
     entry.hm_bus = bus
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = entry
 
+    @callback
+    def _weak_password() -> None:
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            f"weak_password_{entry.entry_id}",
+            is_fixable=False,
+            severity=ir.IssueSeverity.ERROR,
+            translation_key="weak_password",
+            translation_placeholders={"name": entry.title},
+        )
+
+    def _refused(reason: str) -> None:
+        if "password below strength" in reason:  # said by the server
+            hass.loop.call_soon_threadsafe(_weak_password)
+
+    bus.emitter.on("auth_rejected", _refused)
+
     async def _connect_later() -> None:
         try:
             await hass.async_add_executor_job(_connect, bus, None, 0)
             _LOGGER.info("Connected to HiveMind bus")
+        except ConnectionRefusedError as err:  # raised by the client, not the OS
+            _LOGGER.error("HiveMind refused the connection: %s", err)
         except Exception as err:  # noqa: BLE001 - connect() retries internally
             _LOGGER.warning(
                 "Initial HiveMind connection failed, will retry in background: %s",
@@ -165,5 +186,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: HiveMindConfigEntry) ->
             data.reconnect.cancel()  # it must not start after the close
         bus = data.bus
         await hass.async_add_executor_job(bus.close)
+        ir.async_delete_issue(hass, DOMAIN, f"weak_password_{entry.entry_id}")
         hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
     return unloaded

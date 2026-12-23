@@ -1,6 +1,7 @@
 """HiveMind buttons: reconnect, system reboot/shutdown, OVOS restart, listen, stop."""
 
 import asyncio
+import itertools
 import logging
 
 from homeassistant.components.button import ButtonEntity
@@ -50,7 +51,7 @@ class HiveMindConnectionButton(HiveMindEntity, ButtonEntity):
         the server's handshake messages.
         """
         await self.hass.async_add_executor_job(self.bus.close)
-        while True:
+        for attempt in itertools.count():
             self.bus.client = self.bus.create_client()
             try:
                 self.bus.run_in_thread()
@@ -58,6 +59,11 @@ class HiveMindConnectionButton(HiveMindEntity, ButtonEntity):
             except RuntimeError:
                 # close() gives up on a worker in a connect that gets no
                 # answer. It ends with that connect.
+                if attempt == 0:
+                    _LOGGER.warning(
+                        "HiveMind does not answer. Waiting for the last "
+                        "connection attempt to end before reconnecting"
+                    )
                 await asyncio.sleep(1)
     @property
     def icon(self) -> str | None:

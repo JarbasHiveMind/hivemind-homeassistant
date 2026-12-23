@@ -4,7 +4,7 @@ pytest-homeassistant-custom-component
 # the harness patches a function that habluetooth 10 does not have; Home Assistant
 # itself pins 7.x
 habluetooth<8
-hivemind_bus_client>=1.2.11a2
+hivemind_bus_client>=1.3.7a1
 ovos-bus-client
 ovos-utils>=0.15.4a1
 json_database
