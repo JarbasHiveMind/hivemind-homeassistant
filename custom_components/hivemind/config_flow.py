@@ -8,8 +8,9 @@ import voluptuous as vol
 from hivemind_bus_client.message import HiveMessageType
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
+from poorman_handshake.symmetric.strength import WeakPasswordError
 
-from . import _build_bus, _connect, _identity_path
+from . import _build_bus, _connect, _identity_path, _watch_for_weak_password
 from .const import DEVICE_TYPES, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -67,8 +68,10 @@ def _try_handshake(data: dict, identity_file: str) -> bool:
 
     Returns True on a completed handshake and False if the server refused the
     access key, or greeted the client but never completed the handshake (a wrong
-    password). Raises if the server never answered: the client reports a closed
-    port, a dead host and a silent peer only as a handshake timeout.
+    password). Raises WeakPasswordError for a password that the server or the
+    client refuses as weak. Raises RuntimeError if the server never answered:
+    the client reports a closed port, a dead host and a silent peer only as a
+    handshake timeout.
 
     The handshake wait is bounded (``handshake_max_retries=1``): a wrong
     password on v3 Noise makes the client abort and reconnect for ever. The
@@ -76,18 +79,19 @@ def _try_handshake(data: dict, identity_file: str) -> bool:
     validation.
     """
     bus = _build_bus(identity_file, data)
-    greeted = threading.Event()
+    greeted, weak = threading.Event(), threading.Event()
+    _watch_for_weak_password(bus, data["password"], weak.set)
     bus.on(HiveMessageType.HELLO, lambda _: greeted.set())
     try:
         try:
             _connect(bus, handshake_max_retries=1)
         except ConnectionRefusedError:
-            # raised by the client, not the OS: the server refused the key
-            return False
+            pass  # raised by the client, not the OS: the server refused
         except RuntimeError:
-            if greeted.is_set():
-                return False
-            raise
+            if not (greeted.is_set() or weak.is_set()):
+                raise
+        if weak.is_set():
+            raise WeakPasswordError("the password is too weak")
         return bool(bus.handshake_event.is_set())
     finally:
         try:
@@ -101,6 +105,8 @@ async def validate_connection(hass: HomeAssistant, data: dict) -> str | None:
     identity_file = _identity_path(hass, data["access_key"])
     try:
         ok = await hass.async_add_executor_job(_try_handshake, data, identity_file)
+    except WeakPasswordError:
+        return "weak_password"
     except Exception as err:  # noqa: BLE001 - surface as cannot_connect
         _LOGGER.warning("HiveMind connection validation failed: %s", err)
         return "cannot_connect"
