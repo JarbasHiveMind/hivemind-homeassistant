@@ -1,0 +1,39 @@
+"""Position, announcements and logging of the media player."""
+
+from datetime import timedelta
+
+from homeassistant.util import dt as dt_util
+
+from .fake_bus import FakeHiveBus
+from .test_entities import _one, _setup
+
+PLAYING = {"player_state": 1, "media_state": None, "loop_state": 0}
+
+
+async def test_position_moves_between_polls(hass, freezer):
+    fake = FakeHiveBus()
+    await _setup(hass, fake)
+    mp = _one(hass, "media_player")
+    fake.inject("ovos.common_play.status.response", PLAYING)
+    fake.inject(
+        "ovos.common_play.get_track_position.response",
+        {"position": 45000, "length": 180000},
+    )
+    await hass.async_block_till_done()
+    reported = dt_util.utcnow()
+
+    freezer.tick(timedelta(seconds=5))
+
+    # how a Home Assistant card computes the position that it shows
+    attrs = hass.states.get(mp).attributes
+    assert hass.states.get(mp).state == "playing"
+    elapsed = dt_util.utcnow() - attrs.get("media_position_updated_at", dt_util.utcnow())
+    assert attrs["media_position"] + elapsed.total_seconds() == 50
+    assert attrs["media_position_updated_at"] == reported
+
+    entity = hass.data["entity_components"]["media_player"].get_entity(mp)
+    await entity.async_media_seek(12.5)
+
+    attrs = hass.states.get(mp).attributes
+    assert attrs["media_position"] == 12.5
+    assert attrs["media_position_updated_at"] == dt_util.utcnow()

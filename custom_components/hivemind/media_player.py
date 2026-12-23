@@ -1,5 +1,6 @@
 
 import logging
+from datetime import datetime
 from typing import Any
 
 from hivemind_bus_client.client import HiveMessageBusClient
@@ -20,6 +21,7 @@ from homeassistant.components.media_player.const import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 from ovos_bus_client.message import Message
 from ovos_utils.ocp import (
     LoopState,
@@ -84,6 +86,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
 
         self._track_len = 0
         self._playback_pos = 0
+        self._position_updated_at = None
         self._track_title = ""
         self._track_artist = ""
         self._track_album = ""
@@ -142,6 +145,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         # media_position contract is seconds, so convert at this boundary.
         if "position" in message.data:
             self._playback_pos = message.data["position"] / 1000
+            self._position_updated_at = dt_util.utcnow()
         if "length" in message.data:
             self._track_len = message.data["length"] / 1000
         self.schedule_update_ha_state()
@@ -310,6 +314,11 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         return self._playback_pos
 
     @property
+    def media_position_updated_at(self) -> datetime | None:
+        """When the position was read; a card counts on from there."""
+        return self._position_updated_at
+
+    @property
     def media_season(self) -> str:
         """Season of current playing media, TV show only."""
         return ""
@@ -468,6 +477,7 @@ class HiveMindMediaPlayer(HiveMindEntity, MediaPlayerEntity):
         self.send_to_ovos(message)
         _LOGGER.info(f"seek: {position}")
         self._playback_pos = position
+        self._position_updated_at = dt_util.utcnow()
         self.async_write_ha_state()
 
     async def async_clear_playlist(self) -> None:
