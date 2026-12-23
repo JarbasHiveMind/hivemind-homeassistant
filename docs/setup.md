@@ -28,7 +28,7 @@ pre-install the dependency into the Home Assistant environment with prerelease
 resolution enabled, for example:
 
 ```bash
-pip install --pre "hivemind_bus_client>=1.2.11a2"
+pip install --pre "hivemind_bus_client>=1.3.7a1"
 ```
 
 In a Home Assistant container, run the equivalent `pip install --pre` command
