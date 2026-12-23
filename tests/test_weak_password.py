@@ -30,7 +30,7 @@ async def test_the_config_flow_says_the_password_is_weak(hass, serve):  # noqa: 
     assert await config_flow.validate_connection(hass, _data(port)) == "weak_password"
 
 
-async def test_the_entry_says_so_and_stops(hass, serve):  # noqa: F811
+async def test_the_entry_says_so_and_does_not_promise_a_retry(hass, serve, caplog):  # noqa: F811
     connects = []
 
     def counted(conn):
@@ -49,6 +49,8 @@ async def test_the_entry_says_so_and_stops(hass, serve):  # noqa: F811
         seen = len(connects)
         await asyncio.sleep(15)  # several waits of a client that still retries
         assert len(connects) == seen
+        assert "refused the connection: HiveMind refused" in caplog.text
+        assert "will retry" not in caplog.text
     finally:
         assert await hass.config_entries.async_unload(entry.entry_id)
     assert issue not in ir.async_get(hass).issues

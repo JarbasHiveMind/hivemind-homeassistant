@@ -119,8 +119,8 @@ integration talks to it via `hivemind_bus_client`. Related repos:
 - Bad credentials or an unreachable server must fail fast and visibly: the
   config flow checks the connection before it saves and shows `cannot_connect`,
   `invalid_auth` or `weak_password`. Keep that on any config-flow change. A
-  set-up entry that the server refuses for a weak password raises a repair issue
-  and closes the client. Only the server decides that a password is weak; do not
+  set-up entry that the server refuses for a weak password raises a repair issue.
+  Only the server decides that a password is weak; do not
   copy the rules of the client.
 - Named/config entries imply a real remote client: `host`, `access_key`,
   `password`, and TLS handling (`allow_self_signed`) are per-instance secrets

@@ -149,7 +149,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: HiveMindConfigEntry) -> 
             translation_key="weak_password",
             translation_placeholders={"name": entry.title},
         )
-        hass.async_add_executor_job(bus.close)  # no retry can succeed
 
     def _refused(reason: str) -> None:
         if "password below strength" in reason:  # said by the server
@@ -161,6 +160,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: HiveMindConfigEntry) -> 
         try:
             await hass.async_add_executor_job(_connect, bus, None, 0)
             _LOGGER.info("Connected to HiveMind bus")
+        except ConnectionRefusedError as err:  # raised by the client, not the OS
+            _LOGGER.error("HiveMind refused the connection: %s", err)
         except Exception as err:  # noqa: BLE001 - connect() retries internally
             _LOGGER.warning(
                 "Initial HiveMind connection failed, will retry in background: %s",

@@ -25,7 +25,7 @@
     "error": {
       "cannot_connect": "Could not reach the hub. Check the host, port, and that hivemind-core is running.",
       "invalid_auth": "The hub answered but rejected the connection. Check the access key and password (from hivemind-core list-clients) — and confirm the port matches your hub's listener.",
-      "weak_password": "The password is too weak for the server. Set a long random password for the access key on the server (hivemind-core add-client) and enter the same one here."
+      "weak_password": "The password is too weak for the server. On the server, remove this client (hivemind-core delete-client) and run hivemind-core add-client without a password: it makes a strong one. Enter the new access key and password here."
     },
     "abort": {
       "already_configured": "This hub is already configured."
@@ -34,7 +34,7 @@
   "issues": {
     "weak_password": {
       "title": "The HiveMind password of {name} is too weak",
-      "description": "The integration stopped connecting. Set a long random password for the access key on the server (hivemind-core add-client), then delete this entry and add it again with that password."
+      "description": "The server refuses the connection. On the server, remove this client (hivemind-core delete-client) and run hivemind-core add-client without a password: it makes a strong one. Allow the message types of the README for the new client (hivemind-core allow-msg). Then delete this entry and add it again with the new access key and password."
     }
   }
 }
