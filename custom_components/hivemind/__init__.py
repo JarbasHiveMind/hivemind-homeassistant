@@ -130,16 +130,18 @@ async def get_bus(hass: HomeAssistant, entry: ConfigEntry) -> HiveMessageBusClie
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: HiveMindConfigEntry) -> bool:
-    """Build the IDs from the entry: in version 1, equal names shared them."""
+    """Build the IDs from the entry: before version 2, equal names shared them."""
     if entry.version > 2:
         return False  # from a later version of the integration
-    if entry.version == 1:
+    if entry.version < 2:
         name = entry.data.get("name", "unnamed device").replace(" ", "-")
         site_id = entry.data.get("site_id", "unknown")
         suffix = f"-{name}-{site_id}".replace(" ", "")
 
         @callback
-        def _new_id(entity: er.RegistryEntry) -> dict[str, str]:
+        def _new_id(entity: er.RegistryEntry) -> dict[str, str] | None:
+            if not entity.unique_id.startswith("hm-"):
+                return None  # done by a migration that did not reach its end
             key = entity.unique_id.removeprefix("hm-").removesuffix(suffix)
             return {"new_unique_id": f"{entry.entry_id}-{key}"}
 
@@ -153,6 +155,7 @@ async def async_migrate_entry(hass: HomeAssistant, entry: HiveMindConfigEntry) -
                 devices.async_update_device(
                     device.id, new_identifiers={(DOMAIN, entry.entry_id)}
                 )
+                break  # one entry has one device
         hass.config_entries.async_update_entry(entry, version=2)
     return True
 

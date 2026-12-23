@@ -2,6 +2,7 @@
 
 from unittest.mock import patch
 
+import pytest
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -32,31 +33,60 @@ async def test_two_servers_with_the_same_name_show_all_entities(hass):
     assert len(dr.async_get(hass).devices) == 2
 
 
-async def test_an_entry_of_version_1_keeps_its_entities_and_device(hass):
-    entry = MockConfigEntry(domain="hivemind", data=DATA, entry_id="entry", version=1)
-    entry.add_to_hass(hass)
+def _registered_before(hass, entry):
+    """Register the entities and the device as version 1 did."""
     device = dr.async_get(hass).async_get_or_create(
         config_entry_id="entry", identifiers={("hivemind", "Living-Room-test-ws://127.0.0.1")})
-    registry = er.async_get(hass)
     before = {}
     for entity_id, seen in EXPECTED["voice_assistant"].items():
         domain, name = entity_id.split(".")
         key = seen["unique_id"].removeprefix("entry-")
-        created = registry.async_get_or_create(
+        created = er.async_get(hass).async_get_or_create(
             domain, "hivemind", f"hm-{key}-Living-Room-test",
             config_entry=entry, device_id=device.id, suggested_object_id=f"my_{name}")
-        before[key] = (created.id, created.entity_id)
+        before[f"entry-{key}"] = (created.id, created.entity_id, device.id)
+    return before
 
+
+def _registered_now(hass):
+    entities = er.async_entries_for_config_entry(er.async_get(hass), "entry")
+    return {e.unique_id: (e.id, e.entity_id, e.device_id) for e in entities}
+
+
+@pytest.mark.parametrize("version", [0, 1])
+async def test_an_older_entry_keeps_its_entities_and_device(hass, version):
+    entry = MockConfigEntry(domain="hivemind", data=DATA, entry_id="entry", version=version)
+    entry.add_to_hass(hass)
+    before = _registered_before(hass, entry)
     with patch.object(hivemind, "_build_bus", return_value=FakeHiveBus()):
         assert await hass.config_entries.async_setup("entry")
         await hass.async_block_till_done()
-
-    after = er.async_entries_for_config_entry(registry, "entry")
-    assert {
-        entity.unique_id.removeprefix("entry-"): (entity.id, entity.entity_id) for entity in after
-    } == before
-    assert {entity.device_id for entity in after} == {device.id}
+    assert _registered_now(hass) == before
     assert len(dr.async_get(hass).devices) == 1
+    assert entry.version == 2
+
+
+async def test_a_migration_can_start_again(hass):
+    entry = MockConfigEntry(domain="hivemind", data=DATA, entry_id="entry", version=1)
+    entry.add_to_hass(hass)
+    before = _registered_before(hass, entry)
+    with (
+        patch.object(dr, "async_entries_for_config_entry", side_effect=RuntimeError),
+        pytest.raises(RuntimeError),
+    ):
+        await hivemind.async_migrate_entry(hass, entry)
+    assert entry.version == 1
+    assert await hivemind.async_migrate_entry(hass, entry)
+    assert _registered_now(hass) == before
+
+
+async def test_only_one_device_of_an_older_entry_is_migrated(hass):
+    entry = MockConfigEntry(domain="hivemind", data=DATA, entry_id="entry", version=1)
+    entry.add_to_hass(hass)
+    for name in ("one", "two"):
+        dr.async_get(hass).async_get_or_create(
+            config_entry_id="entry", identifiers={("hivemind", name)})
+    assert await hivemind.async_migrate_entry(hass, entry)
     assert entry.version == 2
 
 
