@@ -49,10 +49,9 @@ def _identity_path(hass: HomeAssistant, access_key: str) -> str:
 
     The path is keyed by the access key (not the config entry id) so the
     config-flow validation and the runtime connection share one identity, and
-    therefore one Noise static key. A hub that pins the first static key it sees
-    per access key would otherwise pin whatever key validation used and lock the
-    real connection out. The access key is hashed only to keep it filesystem
-    safe; it is not a secret store.
+    therefore one Noise static key. A server that pins the first static key of
+    an access key would otherwise lock the real connection out. The hash only
+    makes the access key safe as a folder name.
     """
     slug = hashlib.sha256(access_key.encode()).hexdigest()[:16]
     return hass.config.path(DOMAIN, slug, "_identity.json")
@@ -78,8 +77,6 @@ def _build_bus(identity_file: str, data: dict) -> HiveMessageBusClient:
     ovos_bus = FakeBus()
     ovos_bus.session_id = data.get("session_id", "default")
 
-    # one identity, fully configured, then handed to the client — previously a
-    # second, unconfigured NodeIdentity was passed, discarding site_id et al.
     identity = NodeIdentity(JsonStorage(identity_file))
     identity.access_key = key
     identity.password = password
@@ -134,9 +131,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: HiveMindConfigEntry) -> 
     """Set up HiveMind from a config entry."""
     bus = await get_bus(hass, entry)
     entry.runtime_data = HiveMindData(bus=bus)
-    # kept for backwards compatibility with platform setup code
-    entry.hm_bus = bus
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = entry
 
     @callback
     def _weak_password() -> None:
@@ -184,8 +178,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: HiveMindConfigEntry) ->
         data = entry.runtime_data
         if data.reconnect:
             data.reconnect.cancel()  # it must not start after the close
-        bus = data.bus
-        await hass.async_add_executor_job(bus.close)
+        await hass.async_add_executor_job(data.bus.close)
         ir.async_delete_issue(hass, DOMAIN, f"weak_password_{entry.entry_id}")
-        hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
     return unloaded

@@ -1,69 +1,43 @@
-"""HiveMind sensor: listener state (via ovos-dinkum-listener)."""
+"""Sensor: the state of the listener."""
 
-import logging
+from dataclasses import dataclass
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorEntityDescription,
+)
 from homeassistant.core import HomeAssistant
-from ovos_bus_client.message import Message
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .entity import HiveMindEntity
+from . import HiveMindConfigEntry
+from .entity import VOICE, BusFields, HiveMindEntity, add_described
 
-_LOGGER = logging.getLogger(__name__)
+
+@dataclass(frozen=True, kw_only=True)
+class HiveMindSensorDescription(BusFields, SensorEntityDescription):
+    """A sensor that reads its state from bus messages."""
 
 
-class HiveMindListenerStateSensor(HiveMindEntity, SensorEntity):
-    """Reports the listener's current runtime state."""
-
-    _attr_device_class = SensorDeviceClass.ENUM
-
-    def __init__(self, bus, site_id: str, name: str, **kwargs) -> None:
-        super().__init__(bus, site_id, name, **kwargs)
-        self._mode = "wakeword"
-
-    def _subscribe(self) -> None:
-        self._register("recognizer_loop:state", self.handle_loop_status)
-        self._register("recognizer_loop:sleep", self.handle_sleep_enabled)
-        self._register("recognizer_loop:awoken", self.handle_sleep_disabled)
-
-    @property
-    def name(self):
-        return f"Listen State ({self._name})"
-
-    @property
-    def unique_id(self) -> str | None:
-        return self._uid("listen-state")
-
-    @property
-    def options(self) -> list[str]:
-        return [
+SENSORS = (
+    HiveMindSensorDescription(
+        key="listen-state",
+        name="Listen State",
+        device_types=VOICE,
+        device_class=SensorDeviceClass.ENUM,
+        options=[
             "wakeword", "continuous", "recording", "sleeping", "wake_up",
             "confirmation", "before_cmd", "in_cmd", "after_cmd",
-        ]
-
-    async def async_update(self):
-        if self.available:
-            self.bus.emit_mycroft(Message("recognizer_loop:state.get"))
-
-    def handle_loop_status(self, message: Message):
-        self._mode = message.data.get("state", "wakeword")
-        self.schedule_update_ha_state()
-
-    def handle_sleep_enabled(self, message: Message):
-        self._mode = "sleeping"
-        self.schedule_update_ha_state()
-
-    def handle_sleep_disabled(self, message: Message):
-        self._mode = "wake_up"
-        self.schedule_update_ha_state()
-
-    @property
-    def native_value(self) -> str | None:
-        return self._mode
-
-    @property
-    def icon(self) -> str | None:
-        return {
+        ],
+        initial="wakeword",
+        poll="recognizer_loop:state.get",
+        read={
+            "recognizer_loop:state": lambda data: data.get("state", "wakeword"),
+            "recognizer_loop:sleep": lambda data: "sleeping",
+            "recognizer_loop:awoken": lambda data: "wake_up",
+        },
+        icon="mdi:music-box",
+        icons={
             "continuous": "mdi:microphone-settings",
             "sleeping": "mdi:sleep",
             "wakeword": "mdi:microphone-message",
@@ -72,17 +46,22 @@ class HiveMindListenerStateSensor(HiveMindEntity, SensorEntity):
             "in_cmd": "mdi:chat-processing",
             "after_cmd": "mdi:chat",
             "wake_up": "mdi:chat-alert",
-        }.get(self._mode, "mdi:music-box")
+        },
+    ),
+)
+
+
+class HiveMindSensor(HiveMindEntity, SensorEntity):
+    """A value that the device reports."""
+
+    @property
+    def native_value(self) -> str:
+        return self._value
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities,
-):
-    """Set up the listener-state sensor from a config entry."""
-    name = entry.data.get("name", "unnamed device")
-    site_id = entry.data.get("site_id", "unknown")
-    async_add_entities(
-        [HiveMindListenerStateSensor(bus=entry.hm_bus, name=name, site_id=site_id)]
-    )
+    entry: HiveMindConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    add_described(HiveMindSensor, SENSORS, entry, async_add_entities)

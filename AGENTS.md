@@ -26,7 +26,11 @@ integration talks to it via `hivemind_bus_client`. Related repos:
 
 - Integration code lives in `custom_components/hivemind/` (config flow,
   platforms: `binary_sensor`, `button`, `media_player`, `notify`, `select`,
-  `sensor`, `switch`, shared `entity.py`/`const.py`). Tests live in `tests/`
+  `sensor`, `switch`, shared `entity.py`/`const.py`). A simple entity is one row
+  in the table of its platform: the message that polls it, the messages that it
+  reads, and the messages that it sends. `tests/entities.json` holds the ID, name,
+  icon, answers and messages of every entity; a changed ID loses the history and
+  the automations of a user, so never change one there. Tests live in `tests/`
   (do not create a second test directory); `tests/e2e/` is a separate,
   real-hub tier excluded from the default run via `pytest.ini`'s
   `norecursedirs`.

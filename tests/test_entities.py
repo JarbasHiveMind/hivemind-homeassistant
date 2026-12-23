@@ -99,7 +99,7 @@ async def test_status_query_uses_both_stacks_topics(hass):
     entity = next(e for e in component.entities if e.entity_id == mp)
     await entity.async_update()
 
-    emitted_types = [m.payload.msg_type for m in fake.emitted]
+    emitted_types = [m.msg_type for m in fake.emitted]
     assert "ovos.common_play.status" in emitted_types
     assert "ovos.common_play.player.status" in emitted_types
 
@@ -163,8 +163,8 @@ async def test_seek_sends_milliseconds(hass):
     await entity.async_media_seek(12.5)
 
     seek_msgs = [
-        m.payload for m in fake.emitted
-        if m.payload.msg_type == "ovos.common_play.set_track_position"
+        m for m in fake.emitted
+        if m.msg_type == "ovos.common_play.set_track_position"
     ]
     assert seek_msgs
     assert seek_msgs[-1].data["position"] == 12500

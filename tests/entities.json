@@ -1,0 +1,2364 @@
+{
+ "agent": {
+  "switch.living_room_ssh_service_living_room": {
+   "unique_id": "hm-ssh-switch-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room SSH Service (Living-Room)",
+   "device_class": "switch",
+   "options": null,
+   "poll": [
+    [
+     "system.ssh.status",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:remote-desktop"
+    ],
+    [
+     "on",
+     "mdi:remote-desktop"
+    ],
+    [
+     "off",
+     "mdi:remote-desktop"
+    ],
+    [
+     "on",
+     "mdi:remote-desktop"
+    ]
+   ],
+   "actions": [
+    [
+     "turn_on",
+     [
+      [
+       "system.ssh.enable",
+       {}
+      ]
+     ],
+     [
+      "on",
+      "mdi:remote-desktop"
+     ]
+    ],
+    [
+     "turn_off",
+     [
+      [
+       "system.ssh.disable",
+       {}
+      ]
+     ],
+     [
+      "on",
+      "mdi:remote-desktop"
+     ]
+    ]
+   ]
+  },
+  "binary_sensor.living_room_connection_status_living_room": {
+   "unique_id": "hm-connection-status-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Connection Status (Living-Room)",
+   "device_class": "connectivity",
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     "on",
+     "mdi:lan-connect"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_ovos_phal_alive_living_room": {
+   "unique_id": "hm-alive-sensor-PHAL-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room ovos-PHAL Alive (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.PHAL.is_alive",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:alert-circle"
+    ],
+    [
+     "on",
+     "mdi:check-circle"
+    ],
+    [
+     "off",
+     "mdi:alert-circle"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_ovos_phal_ready_living_room": {
+   "unique_id": "hm-ready-sensor-PHAL-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room ovos-PHAL Ready (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.PHAL.is_ready",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:alert-circle"
+    ],
+    [
+     "on",
+     "mdi:check-circle"
+    ]
+   ],
+   "actions": []
+  },
+  "button.living_room_reconnect_to_hivemind_living_room": {
+   "unique_id": "hm-reconnect-button-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Reconnect to HiveMind (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:dots-hexagon"
+    ]
+   ],
+   "actions": []
+  },
+  "button.living_room_stop_living_room": {
+   "unique_id": "hm-stop-button-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Stop (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:stop-circle"
+    ]
+   ],
+   "actions": [
+    [
+     "press",
+     [
+      [
+       "mycroft.stop",
+       {}
+      ]
+     ],
+     [
+      null,
+      "mdi:stop-circle"
+     ]
+    ]
+   ]
+  },
+  "button.living_room_reboot_device_living_room": {
+   "unique_id": "hm-reboot-button-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Reboot Device (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:restart-alert"
+    ]
+   ],
+   "actions": [
+    [
+     "press",
+     [
+      [
+       "system.reboot",
+       {}
+      ]
+     ],
+     [
+      null,
+      "mdi:restart-alert"
+     ]
+    ]
+   ]
+  },
+  "button.living_room_restart_ovos_living_room": {
+   "unique_id": "hm-restart-button-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Restart OVOS (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:restart"
+    ]
+   ],
+   "actions": [
+    [
+     "press",
+     [
+      [
+       "system.mycroft.service.restart",
+       {}
+      ]
+     ],
+     [
+      null,
+      "mdi:restart"
+     ]
+    ]
+   ]
+  },
+  "button.living_room_shutdown_device_living_room": {
+   "unique_id": "hm-shutdown-button-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Shutdown Device (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:power"
+    ]
+   ],
+   "actions": [
+    [
+     "press",
+     [
+      [
+       "system.shutdown",
+       {}
+      ]
+     ],
+     [
+      null,
+      "mdi:power"
+     ]
+    ]
+   ]
+  }
+ },
+ "media_player": {
+  "switch.living_room_ssh_service_living_room": {
+   "unique_id": "hm-ssh-switch-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room SSH Service (Living-Room)",
+   "device_class": "switch",
+   "options": null,
+   "poll": [
+    [
+     "system.ssh.status",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:remote-desktop"
+    ],
+    [
+     "on",
+     "mdi:remote-desktop"
+    ],
+    [
+     "off",
+     "mdi:remote-desktop"
+    ],
+    [
+     "on",
+     "mdi:remote-desktop"
+    ]
+   ],
+   "actions": [
+    [
+     "turn_on",
+     [
+      [
+       "system.ssh.enable",
+       {}
+      ]
+     ],
+     [
+      "on",
+      "mdi:remote-desktop"
+     ]
+    ],
+    [
+     "turn_off",
+     [
+      [
+       "system.ssh.disable",
+       {}
+      ]
+     ],
+     [
+      "on",
+      "mdi:remote-desktop"
+     ]
+    ]
+   ]
+  },
+  "switch.living_room_volume_mute_living_room": {
+   "unique_id": "hm-volume-mute-switch-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Volume Mute (Living-Room)",
+   "device_class": "switch",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.volume.get",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:volume-high"
+    ],
+    [
+     "on",
+     "mdi:volume-mute"
+    ],
+    [
+     "off",
+     "mdi:volume-high"
+    ],
+    [
+     "on",
+     "mdi:volume-mute"
+    ]
+   ],
+   "actions": [
+    [
+     "turn_on",
+     [
+      [
+       "mycroft.volume.mute",
+       {}
+      ]
+     ],
+     [
+      "on",
+      "mdi:volume-mute"
+     ]
+    ],
+    [
+     "turn_off",
+     [
+      [
+       "mycroft.volume.unmute",
+       {}
+      ]
+     ],
+     [
+      "off",
+      "mdi:volume-high"
+     ]
+    ]
+   ]
+  },
+  "binary_sensor.living_room_connection_status_living_room": {
+   "unique_id": "hm-connection-status-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Connection Status (Living-Room)",
+   "device_class": "connectivity",
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     "on",
+     "mdi:lan-connect"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_speaking_living_room": {
+   "unique_id": "hm-speaking-status-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Speaking (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.audio.speak.status",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:account-voice-off"
+    ],
+    [
+     "on",
+     "mdi:account-voice"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_ovos_phal_alive_living_room": {
+   "unique_id": "hm-alive-sensor-PHAL-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room ovos-PHAL Alive (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.PHAL.is_alive",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:alert-circle"
+    ],
+    [
+     "on",
+     "mdi:check-circle"
+    ],
+    [
+     "off",
+     "mdi:alert-circle"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_ovos_phal_ready_living_room": {
+   "unique_id": "hm-ready-sensor-PHAL-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room ovos-PHAL Ready (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.PHAL.is_ready",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:alert-circle"
+    ],
+    [
+     "on",
+     "mdi:check-circle"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_ovos_audio_alive_living_room": {
+   "unique_id": "hm-alive-sensor-audio-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room ovos-audio Alive (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.audio.is_alive",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:alert-circle"
+    ],
+    [
+     "on",
+     "mdi:check-circle"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_ovos_audio_ready_living_room": {
+   "unique_id": "hm-ready-sensor-audio-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room ovos-audio Ready (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.audio.is_ready",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:alert-circle"
+    ],
+    [
+     "on",
+     "mdi:check-circle"
+    ]
+   ],
+   "actions": []
+  },
+  "button.living_room_reconnect_to_hivemind_living_room": {
+   "unique_id": "hm-reconnect-button-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Reconnect to HiveMind (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:dots-hexagon"
+    ]
+   ],
+   "actions": []
+  },
+  "button.living_room_stop_living_room": {
+   "unique_id": "hm-stop-button-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Stop (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:stop-circle"
+    ]
+   ],
+   "actions": [
+    [
+     "press",
+     [
+      [
+       "mycroft.stop",
+       {}
+      ]
+     ],
+     [
+      null,
+      "mdi:stop-circle"
+     ]
+    ]
+   ]
+  },
+  "button.living_room_reboot_device_living_room": {
+   "unique_id": "hm-reboot-button-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Reboot Device (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:restart-alert"
+    ]
+   ],
+   "actions": [
+    [
+     "press",
+     [
+      [
+       "system.reboot",
+       {}
+      ]
+     ],
+     [
+      null,
+      "mdi:restart-alert"
+     ]
+    ]
+   ]
+  },
+  "button.living_room_restart_ovos_living_room": {
+   "unique_id": "hm-restart-button-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Restart OVOS (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:restart"
+    ]
+   ],
+   "actions": [
+    [
+     "press",
+     [
+      [
+       "system.mycroft.service.restart",
+       {}
+      ]
+     ],
+     [
+      null,
+      "mdi:restart"
+     ]
+    ]
+   ]
+  },
+  "button.living_room_shutdown_device_living_room": {
+   "unique_id": "hm-shutdown-button-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Shutdown Device (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:power"
+    ]
+   ],
+   "actions": [
+    [
+     "press",
+     [
+      [
+       "system.shutdown",
+       {}
+      ]
+     ],
+     [
+      null,
+      "mdi:power"
+     ]
+    ]
+   ]
+  },
+  "media_player.living_room_ocp_player_living_room": {
+   "unique_id": "hm-ocp-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room OCP Player (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [
+    [
+     "mycroft.volume.get",
+     {}
+    ],
+    [
+     "ovos.common_play.track_info",
+     {}
+    ],
+    [
+     "ovos.common_play.get_track_length",
+     {}
+    ],
+    [
+     "ovos.common_play.get_track_position",
+     {}
+    ],
+    [
+     "ovos.common_play.status",
+     {}
+    ],
+    [
+     "ovos.common_play.player.status",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "idle",
+     null
+    ]
+   ],
+   "actions": [
+    [
+     "media_play",
+     [
+      [
+       "ovos.common_play.resume",
+       {}
+      ]
+     ],
+     [
+      "playing",
+      null
+     ]
+    ],
+    [
+     "media_pause",
+     [
+      [
+       "ovos.common_play.pause",
+       {}
+      ]
+     ],
+     [
+      "paused",
+      null
+     ]
+    ],
+    [
+     "media_stop",
+     [
+      [
+       "ovos.common_play.stop",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "media_next_track",
+     [
+      [
+       "ovos.common_play.next",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "media_previous_track",
+     [
+      [
+       "ovos.common_play.previous",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "media_seek",
+     [
+      [
+       "ovos.common_play.set_track_position",
+       {
+        "position": 12500
+       }
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "clear_playlist",
+     [
+      [
+       "ovos.common_play.playlist.clear",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "volume_set",
+     [
+      [
+       "mycroft.volume.set",
+       {
+        "percent": 0.7
+       }
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "volume_up",
+     [
+      [
+       "mycroft.volume.increase",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "volume_down",
+     [
+      [
+       "mycroft.volume.decrease",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "volume_mute",
+     [
+      [
+       "mycroft.volume.mute",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "volume_mute",
+     [
+      [
+       "mycroft.volume.unmute",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "shuffle_set",
+     [
+      [
+       "ovos.common_play.shuffle.set",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "shuffle_set",
+     [
+      [
+       "ovos.common_play.shuffle.unset",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "repeat_set",
+     [
+      [
+       "ovos.common_play.repeat.set",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "repeat_set",
+     [
+      [
+       "ovos.common_play.repeat.unset",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "play_media",
+     [
+      [
+       "ovos.common_play.play",
+       {
+        "media": {
+         "uri": "http://x/a.mp3",
+         "title": "",
+         "artist": "",
+         "match_confidence": 100,
+         "skill_id": "homeassistant.hivemind",
+         "playback": 2,
+         "status": 33,
+         "media_type": 2,
+         "length": 0,
+         "image": "",
+         "skill_icon": "https://raw.githubusercontent.com/home-assistant/brands/refs/heads/master/core_integrations/music_assistant/icon.png",
+         "javascript": ""
+        }
+       }
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "play_media",
+     [
+      [
+       "ovos.common_play.playlist.queue",
+       {
+        "media": {
+         "uri": "http://x/a.mp3",
+         "title": "",
+         "artist": "",
+         "match_confidence": 100,
+         "skill_id": "homeassistant.hivemind",
+         "playback": 2,
+         "status": 33,
+         "media_type": 2,
+         "length": 0,
+         "image": "",
+         "skill_icon": "https://raw.githubusercontent.com/home-assistant/brands/refs/heads/master/core_integrations/music_assistant/icon.png",
+         "javascript": ""
+        }
+       }
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ]
+   ]
+  },
+  "notify.living_room_speak_living_room": {
+   "unique_id": "hm-notify-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Speak (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:robot-outline"
+    ]
+   ],
+   "actions": [
+    [
+     "send_message",
+     [
+      [
+       "speak",
+       {
+        "utterance": "Text"
+       }
+      ]
+     ],
+     [
+      null,
+      "mdi:robot-outline"
+     ]
+    ]
+   ]
+  }
+ },
+ "voice_assistant": {
+  "binary_sensor.living_room_connection_status_living_room": {
+   "unique_id": "hm-connection-status-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Connection Status (Living-Room)",
+   "device_class": "connectivity",
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     "on",
+     "mdi:lan-connect"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_speaking_living_room": {
+   "unique_id": "hm-speaking-status-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Speaking (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.audio.speak.status",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:account-voice-off"
+    ],
+    [
+     "on",
+     "mdi:account-voice"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_ovos_phal_alive_living_room": {
+   "unique_id": "hm-alive-sensor-PHAL-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room ovos-PHAL Alive (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.PHAL.is_alive",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:alert-circle"
+    ],
+    [
+     "on",
+     "mdi:check-circle"
+    ],
+    [
+     "off",
+     "mdi:alert-circle"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_ovos_phal_ready_living_room": {
+   "unique_id": "hm-ready-sensor-PHAL-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room ovos-PHAL Ready (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.PHAL.is_ready",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:alert-circle"
+    ],
+    [
+     "on",
+     "mdi:check-circle"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_ovos_audio_alive_living_room": {
+   "unique_id": "hm-alive-sensor-audio-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room ovos-audio Alive (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.audio.is_alive",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:alert-circle"
+    ],
+    [
+     "on",
+     "mdi:check-circle"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_ovos_audio_ready_living_room": {
+   "unique_id": "hm-ready-sensor-audio-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room ovos-audio Ready (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.audio.is_ready",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:alert-circle"
+    ],
+    [
+     "on",
+     "mdi:check-circle"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_ovos_core_alive_living_room": {
+   "unique_id": "hm-alive-sensor-skills-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room ovos-core Alive (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.skills.is_alive",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:alert-circle"
+    ],
+    [
+     "on",
+     "mdi:check-circle"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_ovos_core_ready_living_room": {
+   "unique_id": "hm-ready-sensor-skills-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room ovos-core Ready (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.skills.is_ready",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:alert-circle"
+    ],
+    [
+     "on",
+     "mdi:check-circle"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_ovos_listener_alive_living_room": {
+   "unique_id": "hm-alive-sensor-voice-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room ovos-listener Alive (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.voice.is_alive",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:alert-circle"
+    ],
+    [
+     "on",
+     "mdi:check-circle"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_ovos_listener_ready_living_room": {
+   "unique_id": "hm-ready-sensor-voice-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room ovos-listener Ready (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.voice.is_ready",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:alert-circle"
+    ],
+    [
+     "on",
+     "mdi:check-circle"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_ovos_gui_alive_living_room": {
+   "unique_id": "hm-alive-sensor-gui_service-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room ovos-gui Alive (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.gui_service.is_alive",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:alert-circle"
+    ],
+    [
+     "on",
+     "mdi:check-circle"
+    ]
+   ],
+   "actions": []
+  },
+  "binary_sensor.living_room_ovos_gui_ready_living_room": {
+   "unique_id": "hm-ready-sensor-gui_service-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room ovos-gui Ready (Living-Room)",
+   "device_class": "running",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.gui_service.is_ready",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:alert-circle"
+    ],
+    [
+     "on",
+     "mdi:check-circle"
+    ]
+   ],
+   "actions": []
+  },
+  "button.living_room_reconnect_to_hivemind_living_room": {
+   "unique_id": "hm-reconnect-button-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Reconnect to HiveMind (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:dots-hexagon"
+    ]
+   ],
+   "actions": []
+  },
+  "button.living_room_stop_living_room": {
+   "unique_id": "hm-stop-button-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Stop (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:stop-circle"
+    ]
+   ],
+   "actions": [
+    [
+     "press",
+     [
+      [
+       "mycroft.stop",
+       {}
+      ]
+     ],
+     [
+      null,
+      "mdi:stop-circle"
+     ]
+    ]
+   ]
+  },
+  "button.living_room_reboot_device_living_room": {
+   "unique_id": "hm-reboot-button-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Reboot Device (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:restart-alert"
+    ]
+   ],
+   "actions": [
+    [
+     "press",
+     [
+      [
+       "system.reboot",
+       {}
+      ]
+     ],
+     [
+      null,
+      "mdi:restart-alert"
+     ]
+    ]
+   ]
+  },
+  "button.living_room_restart_ovos_living_room": {
+   "unique_id": "hm-restart-button-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Restart OVOS (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:restart"
+    ]
+   ],
+   "actions": [
+    [
+     "press",
+     [
+      [
+       "system.mycroft.service.restart",
+       {}
+      ]
+     ],
+     [
+      null,
+      "mdi:restart"
+     ]
+    ]
+   ]
+  },
+  "button.living_room_shutdown_device_living_room": {
+   "unique_id": "hm-shutdown-button-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Shutdown Device (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:power"
+    ]
+   ],
+   "actions": [
+    [
+     "press",
+     [
+      [
+       "system.shutdown",
+       {}
+      ]
+     ],
+     [
+      null,
+      "mdi:power"
+     ]
+    ]
+   ]
+  },
+  "button.living_room_start_listening_living_room": {
+   "unique_id": "hm-listen-button-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Start Listening (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:microphone"
+    ]
+   ],
+   "actions": [
+    [
+     "press",
+     [
+      [
+       "mycroft.mic.listen",
+       {}
+      ]
+     ],
+     [
+      null,
+      "mdi:microphone"
+     ]
+    ]
+   ]
+  },
+  "switch.living_room_ssh_service_living_room": {
+   "unique_id": "hm-ssh-switch-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room SSH Service (Living-Room)",
+   "device_class": "switch",
+   "options": null,
+   "poll": [
+    [
+     "system.ssh.status",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:remote-desktop"
+    ],
+    [
+     "on",
+     "mdi:remote-desktop"
+    ],
+    [
+     "off",
+     "mdi:remote-desktop"
+    ],
+    [
+     "on",
+     "mdi:remote-desktop"
+    ]
+   ],
+   "actions": [
+    [
+     "turn_on",
+     [
+      [
+       "system.ssh.enable",
+       {}
+      ]
+     ],
+     [
+      "on",
+      "mdi:remote-desktop"
+     ]
+    ],
+    [
+     "turn_off",
+     [
+      [
+       "system.ssh.disable",
+       {}
+      ]
+     ],
+     [
+      "on",
+      "mdi:remote-desktop"
+     ]
+    ]
+   ]
+  },
+  "switch.living_room_volume_mute_living_room": {
+   "unique_id": "hm-volume-mute-switch-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Volume Mute (Living-Room)",
+   "device_class": "switch",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.volume.get",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:volume-high"
+    ],
+    [
+     "on",
+     "mdi:volume-mute"
+    ],
+    [
+     "off",
+     "mdi:volume-high"
+    ],
+    [
+     "on",
+     "mdi:volume-mute"
+    ]
+   ],
+   "actions": [
+    [
+     "turn_on",
+     [
+      [
+       "mycroft.volume.mute",
+       {}
+      ]
+     ],
+     [
+      "on",
+      "mdi:volume-mute"
+     ]
+    ],
+    [
+     "turn_off",
+     [
+      [
+       "mycroft.volume.unmute",
+       {}
+      ]
+     ],
+     [
+      "off",
+      "mdi:volume-high"
+     ]
+    ]
+   ]
+  },
+  "switch.living_room_microphone_mute_living_room": {
+   "unique_id": "hm-mic-mute-switch-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Microphone Mute (Living-Room)",
+   "device_class": "switch",
+   "options": null,
+   "poll": [
+    [
+     "mycroft.mic.get_status",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:microphone"
+    ],
+    [
+     "on",
+     "mdi:microphone-off"
+    ]
+   ],
+   "actions": [
+    [
+     "turn_on",
+     [
+      [
+       "mycroft.mic.mute",
+       {}
+      ]
+     ],
+     [
+      "on",
+      "mdi:microphone-off"
+     ]
+    ],
+    [
+     "turn_off",
+     [
+      [
+       "mycroft.mic.unmute",
+       {}
+      ]
+     ],
+     [
+      "on",
+      "mdi:microphone-off"
+     ]
+    ]
+   ]
+  },
+  "switch.living_room_sleep_mode_living_room": {
+   "unique_id": "hm-sleep-switch-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Sleep Mode (Living-Room)",
+   "device_class": "switch",
+   "options": null,
+   "poll": [
+    [
+     "recognizer_loop:state.get",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "off",
+     "mdi:sleep-off"
+    ],
+    [
+     "on",
+     "mdi:sleep"
+    ],
+    [
+     "off",
+     "mdi:sleep-off"
+    ],
+    [
+     "on",
+     "mdi:sleep"
+    ],
+    [
+     "off",
+     "mdi:sleep-off"
+    ]
+   ],
+   "actions": [
+    [
+     "turn_on",
+     [
+      [
+       "recognizer_loop:sleep",
+       {}
+      ]
+     ],
+     [
+      "on",
+      "mdi:sleep"
+     ]
+    ],
+    [
+     "turn_off",
+     [
+      [
+       "recognizer_loop:wake_up",
+       {}
+      ]
+     ],
+     [
+      "off",
+      "mdi:sleep-off"
+     ]
+    ]
+   ]
+  },
+  "select.living_room_listening_mode_living_room": {
+   "unique_id": "hm-listen-mode-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Listening Mode (Living-Room)",
+   "device_class": null,
+   "options": [
+    "wakeword",
+    "continuous",
+    "hybrid"
+   ],
+   "poll": [
+    [
+     "recognizer_loop:state.get",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "wakeword",
+     "mdi:microphone-message"
+    ],
+    [
+     "continuous",
+     "mdi:microphone-settings"
+    ],
+    [
+     "hybrid",
+     "mdi:microphone-plus"
+    ],
+    [
+     "wakeword",
+     "mdi:microphone-message"
+    ]
+   ],
+   "actions": [
+    [
+     "select_option",
+     [
+      [
+       "recognizer_loop:state.set",
+       {
+        "mode": "hybrid"
+       }
+      ]
+     ],
+     [
+      "wakeword",
+      "mdi:microphone-message"
+     ]
+    ]
+   ]
+  },
+  "media_player.living_room_ocp_player_living_room": {
+   "unique_id": "hm-ocp-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room OCP Player (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [
+    [
+     "mycroft.volume.get",
+     {}
+    ],
+    [
+     "ovos.common_play.track_info",
+     {}
+    ],
+    [
+     "ovos.common_play.get_track_length",
+     {}
+    ],
+    [
+     "ovos.common_play.get_track_position",
+     {}
+    ],
+    [
+     "ovos.common_play.status",
+     {}
+    ],
+    [
+     "ovos.common_play.player.status",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "idle",
+     null
+    ]
+   ],
+   "actions": [
+    [
+     "media_play",
+     [
+      [
+       "ovos.common_play.resume",
+       {}
+      ]
+     ],
+     [
+      "playing",
+      null
+     ]
+    ],
+    [
+     "media_pause",
+     [
+      [
+       "ovos.common_play.pause",
+       {}
+      ]
+     ],
+     [
+      "paused",
+      null
+     ]
+    ],
+    [
+     "media_stop",
+     [
+      [
+       "ovos.common_play.stop",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "media_next_track",
+     [
+      [
+       "ovos.common_play.next",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "media_previous_track",
+     [
+      [
+       "ovos.common_play.previous",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "media_seek",
+     [
+      [
+       "ovos.common_play.set_track_position",
+       {
+        "position": 12500
+       }
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "clear_playlist",
+     [
+      [
+       "ovos.common_play.playlist.clear",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "volume_set",
+     [
+      [
+       "mycroft.volume.set",
+       {
+        "percent": 0.7
+       }
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "volume_up",
+     [
+      [
+       "mycroft.volume.increase",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "volume_down",
+     [
+      [
+       "mycroft.volume.decrease",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "volume_mute",
+     [
+      [
+       "mycroft.volume.mute",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "volume_mute",
+     [
+      [
+       "mycroft.volume.unmute",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "shuffle_set",
+     [
+      [
+       "ovos.common_play.shuffle.set",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "shuffle_set",
+     [
+      [
+       "ovos.common_play.shuffle.unset",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "repeat_set",
+     [
+      [
+       "ovos.common_play.repeat.set",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "repeat_set",
+     [
+      [
+       "ovos.common_play.repeat.unset",
+       {}
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "play_media",
+     [
+      [
+       "ovos.common_play.play",
+       {
+        "media": {
+         "uri": "http://x/a.mp3",
+         "title": "",
+         "artist": "",
+         "match_confidence": 100,
+         "skill_id": "homeassistant.hivemind",
+         "playback": 2,
+         "status": 33,
+         "media_type": 2,
+         "length": 0,
+         "image": "",
+         "skill_icon": "https://raw.githubusercontent.com/home-assistant/brands/refs/heads/master/core_integrations/music_assistant/icon.png",
+         "javascript": ""
+        }
+       }
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ],
+    [
+     "play_media",
+     [
+      [
+       "ovos.common_play.playlist.queue",
+       {
+        "media": {
+         "uri": "http://x/a.mp3",
+         "title": "",
+         "artist": "",
+         "match_confidence": 100,
+         "skill_id": "homeassistant.hivemind",
+         "playback": 2,
+         "status": 33,
+         "media_type": 2,
+         "length": 0,
+         "image": "",
+         "skill_icon": "https://raw.githubusercontent.com/home-assistant/brands/refs/heads/master/core_integrations/music_assistant/icon.png",
+         "javascript": ""
+        }
+       }
+      ]
+     ],
+     [
+      "idle",
+      null
+     ]
+    ]
+   ]
+  },
+  "sensor.living_room_listen_state_living_room": {
+   "unique_id": "hm-listen-state-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Listen State (Living-Room)",
+   "device_class": "enum",
+   "options": [
+    "wakeword",
+    "continuous",
+    "recording",
+    "sleeping",
+    "wake_up",
+    "confirmation",
+    "before_cmd",
+    "in_cmd",
+    "after_cmd"
+   ],
+   "poll": [
+    [
+     "recognizer_loop:state.get",
+     {}
+    ]
+   ],
+   "shows": [
+    [
+     "wakeword",
+     "mdi:microphone-message"
+    ],
+    [
+     "recording",
+     "mdi:record-rec"
+    ],
+    [
+     "confirmation",
+     "mdi:music-box"
+    ],
+    [
+     "sleeping",
+     "mdi:sleep"
+    ],
+    [
+     "wake_up",
+     "mdi:chat-alert"
+    ],
+    [
+     "sleeping",
+     "mdi:sleep"
+    ],
+    [
+     "wakeword",
+     "mdi:microphone-message"
+    ]
+   ],
+   "actions": []
+  },
+  "notify.living_room_speak_living_room": {
+   "unique_id": "hm-notify-Living-Room-test",
+   "device": [
+    [
+     "hivemind",
+     "Living-Room-test-ws://testhub"
+    ]
+   ],
+   "name": "Living-Room Speak (Living-Room)",
+   "device_class": null,
+   "options": null,
+   "poll": [],
+   "shows": [
+    [
+     null,
+     "mdi:robot-outline"
+    ]
+   ],
+   "actions": [
+    [
+     "send_message",
+     [
+      [
+       "speak",
+       {
+        "utterance": "Text"
+       }
+      ]
+     ],
+     [
+      null,
+      "mdi:robot-outline"
+     ]
+    ]
+   ]
+  }
+ }
+}
