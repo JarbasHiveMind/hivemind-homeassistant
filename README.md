@@ -51,7 +51,7 @@ Home Assistant configuration, and restart Home Assistant.
    ```yaml
    action: notify.send_message
    target:
-     entity_id: notify.living_room_speak_living_room
+     entity_id: notify.living_room_speak
    data:
      message: The kettle is ready
    ```

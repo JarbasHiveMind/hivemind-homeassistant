@@ -3,7 +3,7 @@
 covers: each entity, the device types that have it and how it behaves
 source: tests/entities.json
 generated: no
-verify: python3 -c "import json,re;e=json.load(open('tests/entities.json'));n={(k.split('.')[0],v['name'].replace('Living-Room ','').replace(' (Living-Room)','')) for d in e.values() for k,v in d.items()};t=open('docs/entities.md').read().split('\n## List')[1].split('\n## Names')[0];r={(p,a) for a,p in re.findall(r'^\| ([^|]+?) \| ([a-z_]+) \|',t,re.M)};exit(r!=n)"
+verify: python3 -c "import json,re;e=json.load(open('tests/entities.json'));n={(k.split('.')[0],v['name'].replace('Living Room ','')) for d in e.values() for k,v in d.items()};t=open('docs/entities.md').read().split('\n## List')[1].split('\n## Names')[0];r={(p,a) for a,p in re.findall(r'^\| ([^|]+?) \| ([a-z_]+) \|',t,re.M)};exit(r!=n)"
 see: troubleshooting.md
 -->
 
@@ -43,9 +43,9 @@ Each server is one device in Home Assistant. The entities that it has depend on 
 
 ## Names and IDs
 
-Home Assistant shows each entity with the device name first and the name of the server last,
-with spaces as hyphens, for example `Living-Room Speaking (Living-Room)`. The entity ID that
-Home Assistant makes from it is, for example, `binary_sensor.living_room_speaking_living_room`.
+The name of an entity starts with the name of the server, for example `Living Room Speaking`.
+Home Assistant makes the entity ID from it, for example `binary_sensor.living_room_speaking`.
+An entity that is registered keeps its entity ID when its name changes.
 
 The unique ID of an entity comes from the config entry, not from the name. Two servers can
 have the same name.
@@ -77,7 +77,7 @@ repeats one track, so **repeat one** repeats the playlist.
 ```yaml
 action: notify.send_message
 target:
-  entity_id: notify.living_room_speak_living_room
+  entity_id: notify.living_room_speak
 data:
   message: The kettle is ready
 ```
