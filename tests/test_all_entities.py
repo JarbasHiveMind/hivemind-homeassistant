@@ -133,9 +133,12 @@ async def test_entities_are_as_recorded(hass, device_type):
         assert seen == EXPECTED[device_type][entity_id], entity_id
 
 
-def test_readme_lists_each_message_type_that_is_sent_and_no_other():
-    section = (ROOT / "README.md").read_text().split("## Permissions Required")[1]
-    listed = set(re.findall(r"^- `([^`]+)`", section.split("### Security notes")[0], re.MULTILINE))
+def test_the_permissions_page_lists_each_message_type_that_is_sent_and_no_other():
+    page = (ROOT / "docs" / "permissions.md").read_text()
+    page = re.sub(r"<!--.*?-->", "", page, flags=re.DOTALL)  # the agent hint
+    command, section = page.split("## Message types")
+    listed = set(re.findall(r"^\| `([^`]+)`", section.split("## Security")[0], re.MULTILINE))
+    allowed = set(re.findall(r"--allow (\S+)", command))
     sent = {
         message_type
         for entities in EXPECTED.values()
@@ -144,3 +147,4 @@ def test_readme_lists_each_message_type_that_is_sent_and_no_other():
     }
     assert {"missing": sorted(sent - listed), "not sent": sorted(listed - sent)} == {
         "missing": [], "not sent": []}
+    assert allowed == listed, "the add-client command allows each listed type"

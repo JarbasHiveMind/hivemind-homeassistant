@@ -1,16 +1,31 @@
 # Setup
+<!-- agent-hint
+covers: how to add the client, install the integration and add a server in Home Assistant
+source: custom_components/hivemind/strings.json, custom_components/hivemind/manifest.json, hacs.json
+generated: no
+verify: python3 -c "import json,re;d=json.load(open('custom_components/hivemind/strings.json'))['config']['step']['user']['data'];t=open('docs/setup.md').read().split('\n## 3.')[1].split('\n## 4.')[0];r=re.findall(r'^\| \*\*(.+?)\*\* \|',t,re.M);exit(set(r)!=set(d.values()))"
+see: permissions.md
+-->
 
-## 1. Provision a HiveMind client on the hub
+This page takes you from a `hivemind-core` server to the entities in Home Assistant.
 
-The integration needs an **admin** client key and password on the
-`hivemind-core` hub, with the message-type allowlist from
-[permissions](permissions.md). Add the client on the hub before you configure
-Home Assistant.
+## Requirements
+
+- A running `hivemind-core` server that Home Assistant can reach, next to the OVOS device.
+- Home Assistant 2024.6.0 or later (`hacs.json`).
+
+## 1. Add the client on the server
+
+The integration needs an **admin** client with the message types that it sends. Run the
+command in [Permissions](permissions.md#add-the-client) and keep the access key and the
+password that it prints.
 
 ## 2. Install the integration
 
-Copy the `hivemind` folder into your Home Assistant `custom_components`
-directory:
+**HACS:** open HACS, add `https://github.com/JarbasHiveMind/hivemind-homeassistant` as a custom
+repository (category *Integration*), install **HiveMind**, and restart Home Assistant.
+
+**By hand:** from a clone of the repository:
 
 ```bash
 mkdir -p /config/custom_components
@@ -19,53 +34,50 @@ cp -r custom_components/hivemind /config/custom_components/
 
 Restart Home Assistant.
 
-### Prerelease requirement
-
-This integration depends on a prerelease of `hivemind_bus_client`. Stock Home
-Assistant does not install prerelease packages, so a plain add of the
-integration fails with `RequirementsNotFound`. Before you add the integration,
-pre-install the dependency into the Home Assistant environment with prerelease
-resolution enabled, for example:
+The integration needs `hivemind_bus_client>=1.3.7a1` and `ovos_utils>=0.15.4a1`. Both are
+prereleases, and Home Assistant installs them when you add the integration. To install them by
+hand, into the Python environment of Home Assistant:
 
 ```bash
-pip install --pre "hivemind_bus_client>=1.3.7a1"
+pip install "hivemind_bus_client>=1.3.7a1" "ovos_utils>=0.15.4a1"
 ```
 
-In a Home Assistant container, run the equivalent `pip install --pre` command
-inside the container (or its virtual environment) before you restart Home
-Assistant and add the integration. This requirement stands until the
-HiveMind stack ships a stable release.
+`pip` needs no prerelease flag here, because each requirement names a prerelease.
 
 ## 3. Add the integration
 
-In Home Assistant, go to **Settings → Devices & Services → Add Integration →
-HiveMind**.
+Open **Settings > Devices & services > Add integration > HiveMind**. The form has these fields:
 
-Fill in the config flow:
+| Field | What you give |
+| :--- | :--- |
+| **Device type** | what the OVOS device can do, see [Configuration](configuration.md#device-types) |
+| **Name** | a name for the device in Home Assistant |
+| **Host** | the host name or IP address of the server, or a `ws://` or `wss://` address |
+| **Port** | the port of the server, default `5678` |
+| **Access key** | the access key from step 1 |
+| **Password** | the password from step 1 |
+| **Site ID** | optional, the site of the device |
+| **Allow self-signed certificates** | accept a self-signed TLS certificate |
 
-- **Device type**: `agent`, `media_player`, or `voice_assistant` (see
-  [configuration](configuration.md)).
-- **Name**: a friendly name for the device.
-- **Host**: the HiveMind hub address — a bare hostname or IP (e.g.
-  `192.168.1.10`) or a `ws://`/`wss://` URL if you need to force the scheme
-  (`wss://` for TLS). **Port** is a separate field, default `5678`.
-- **Access key / Password**: the client credentials you provisioned in step 1.
-- **Site id**, **legacy audio**, **allow self-signed**: optional.
+The form connects to the server before it saves the entry. When it fails, it shows the reason,
+see [Troubleshooting](troubleshooting.md#errors-in-the-form).
 
-The form checks the connection before it saves the entry. If the hub is
-unreachable you get **"cannot connect"**. If it rejects the credentials you
-get **"invalid auth"**. Either way, you find out immediately instead of from a
-silent failure later.
+## 4. Check the result
 
-## 4. Verify
+Home Assistant shows one device for the server, with the entities of the device type. The
+**Connection Status** sensor is on. See [Entities](entities.md).
 
-Once added, the entities for the chosen device type appear under the new
-HiveMind device: a connection sensor, buttons, switches, and, depending on
-device type, a media player, notify, status sensors, and a listening-mode
-select. See [entities](entities.md).
+## Change or remove a server
 
-If the connection sensor stays off, check that the hub is reachable, the
-client key is admin-privileged, and the required message types are allowed.
+The integration has no form to change a saved entry. To change the host, the port, a
+credential or the device type, delete the entry and add it again. A server that you delete
+and add again gets new entities, with new unique IDs. Changes that you made to the old
+entities, such as a name or an area, do not carry over.
+
+## Update and downgrade
+
+An update of the integration can migrate an entry. An older version of the integration cannot
+load an entry that a later version migrated.
 
 ---
-[Home](index.md) · [Configuration →](configuration.md)
+[Home](index.md) · [Permissions →](permissions.md)

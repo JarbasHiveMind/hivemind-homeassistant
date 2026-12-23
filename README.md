@@ -1,202 +1,72 @@
 # HiveMind Integration for Home Assistant
+<!-- agent-hint
+covers: what the integration does, how to install it and how to start
+source: custom_components/hivemind/manifest.json, custom_components/hivemind/config_flow.py
+generated: no
+verify: test $(wc -l < README.md) -lt 80 && grep -q '"domain": "hivemind"' custom_components/hivemind/manifest.json && for f in $(grep -o '(docs/[a-z]*\.md)' README.md | tr -d '()'); do test -f $f || exit 1; done && grep -v '^verify:' README.md | grep -q 'add-client --admin true'
+see: docs/index.md
+-->
 
-A Home Assistant custom integration (`domain: hivemind`) that connects Home
-Assistant to an [OpenVoiceOS](https://openvoiceos.com) instance over the
-[HiveMind](https://github.com/JarbasHiveMind/HiveMind-core) protocol and exposes
-OVOS as Home Assistant entities. You can install it through HACS (as a custom
-repository) or by hand.
+A Home Assistant custom integration (`domain: hivemind`). It connects Home Assistant to an
+[OpenVoiceOS](https://openvoiceos.com) (OVOS) device through
+[hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core), and shows the device as
+Home Assistant entities: a media player, a notify entity, sensors, switches, buttons and a
+listening-mode selector. It controls playback, volume, microphone, sleep and system power,
+and it sends text for the device to speak.
 
-The integration does more than send voice commands. It controls the OVOS device
-at a system level: audio playback, volume, microphone, sleep and wake, and
-system power. It does this by injecting low-level bus messages over the
-HiveMind link.
+## Install
 
-## Where it sits
+You need a running `hivemind-core` server next to the OVOS device.
 
-Home Assistant connects to a HiveMind hub
-([hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core)) that runs
-alongside an OVOS instance, using a HiveMind **client key**. Because the
-integration injects low-level bus messages instead of only utterances, that
-client must have **admin** privileges and the message-type allowlist described
-under [Permissions Required](#permissions-required).
+**HACS:** add `https://github.com/JarbasHiveMind/hivemind-homeassistant` as a custom repository
+(category *Integration*), install **HiveMind**, and restart Home Assistant.
 
-## Prerequisites
+**By hand:** copy `custom_components/hivemind` into the `custom_components` folder of your
+Home Assistant configuration, and restart Home Assistant.
 
-- A running HiveMind hub (`hivemind-core`) reachable from Home Assistant.
-- An admin-privileged HiveMind client key and password registered on the hub
-  for Home Assistant (see [Permissions Required](#permissions-required)).
-- Home Assistant with access to its `config/custom_components/` directory.
-- The integration declares two runtime requirements with prerelease floors — see
-  [Prerelease requirement](#prerelease-requirement) below.
+## Quickstart
 
-## Installation
-
-### HACS (custom repository)
-
-1. Add `https://github.com/JarbasHiveMind/hivemind-homeassistant` as a custom
-   repository (category *Integration*).
-2. Install **HiveMind**.
-3. Restart Home Assistant.
-
-### Manual
-
-1. Copy the `hivemind` folder into your Home Assistant
-   `custom_components` directory:
+1. On the server, add an admin client. It needs one `--allow` for each message type. Copy
+   the full command from [Permissions](docs/permissions.md#add-the-client). The command
+   starts like this:
 
    ```bash
-   mkdir -p /config/custom_components
-   cp -r custom_components/hivemind /config/custom_components/
+   hivemind-core add-client --admin true --name homeassistant --allow speak --allow mycroft.stop
    ```
 
-2. Restart Home Assistant.
+   ```text
+   Node ID: 1
+   Admin Privileges: True
+   Friendly Name: homeassistant
+   Access Key: <access key>
+   Password: <password>
+   Allowed Message Types: speak, mycroft.stop
+   ```
 
-### Prerelease requirement
+2. In Home Assistant, open **Settings > Devices & services > Add integration > HiveMind**.
+   Give a name (for example `Living Room`), the host of the server, the access key and the
+   password.
+3. Make the device speak:
 
-The integration requires `hivemind_bus_client>=1.3.7a1` and
-`ovos_utils>=0.15.4a1`, both prerelease floors. Home Assistant installs them
-when you add the integration. To install them by hand, plain `pip` and `uv` do
-not need a prerelease flag, because each requirement names a prerelease:
+   ```yaml
+   action: notify.send_message
+   target:
+     entity_id: notify.living_room_speak_living_room
+   data:
+     message: The kettle is ready
+   ```
 
-```bash
-pip install "hivemind_bus_client>=1.3.7a1" "ovos_utils>=0.15.4a1"
-```
+## Documentation
 
-### Add the integration
-
-Go to **Settings → Devices & Services → Add Integration → HiveMind**. The
-config flow checks the hub connection before it saves the entry, so a bad host
-or credential shows a clear `cannot connect` or `invalid auth` error instead of
-a silent failure.
-
-## Configuration fields
-
-The config flow asks for these fields when you add the integration:
-
-| Field | Default | Description |
-| --- | --- | --- |
-| `device_type` | `voice_assistant` | Which OVOS capabilities to expose (see below). |
-| `name` | n/a | Friendly name for the device in Home Assistant. |
-| `host` | n/a | HiveMind hub address — a bare hostname/IP (e.g. `192.168.1.10`) or a `ws://`/`wss://` URL to force the scheme. |
-| `port` | `5678` | HiveMind WebSocket port; a separate field from `host`. |
-| `access_key` | n/a | HiveMind client access key. |
-| `password` | n/a | HiveMind client password. |
-| `site_id` | empty | Optional OVOS site id; leave blank if you have one hub. |
-| `allow_self_signed` | `false` | Accept a self-signed TLS certificate. |
-
-### Device types
-
-The `device_type` field controls which platforms Home Assistant sets up:
-
-| Type | Exposes |
-| --- | --- |
-| `agent` | binary sensors, buttons, switches (text input and output only). |
-| `media_player` | the above, plus `notify` and `media_player`. |
-| `voice_assistant` | the above, plus `select` and `sensor` (full mic, VAD, and STT device). |
-
-See [`docs/`](docs/index.md) for the full setup, entity, and permissions guide.
-
-## Usage
-
-Once you add a HiveMind device, its entities appear in Home Assistant: a
-connection sensor, control buttons and switches, and — depending on
-`device_type` — a media player, a notify service, status sensors, and a
-listening-mode selector.
-
-![Home Assistant entities](https://github.com/user-attachments/assets/f4a56e28-96e1-470e-99cc-0f9e8707b37f)
-
-Send text to the OVOS instance with the `notify` service so it speaks the text
-through TTS. Control playback with the `media_player` entity, which maps Home
-Assistant `MediaType` values to OVOS OCP media types (music, video, movie,
-episode, TV channel, game, and others). It also works with sources exposed by
-[ovos-skill-music-assistant](https://github.com/HiveMindInsiders/ovos-skill-music-assistant).
-
-![Media player entity](https://github.com/user-attachments/assets/9bb3bdba-bce0-47f5-b837-6f934eff67ef)
-
-## Permissions Required
-
-This integration does more than send voice queries: it injects and controls
-bus messages directly. The client connecting to HiveMind must have **admin**
-privileges and permission to use the following message types.
-
-### ovos-core
-- `mycroft.stop`
-- `mycroft.skills.is_alive`
-- `mycroft.skills.is_ready`
-
-### ovos-dinkum-listener
-- `mycroft.voice.is_alive`
-- `mycroft.voice.is_ready`
-- `mycroft.mic.listen`
-- `mycroft.mic.mute`
-- `mycroft.mic.unmute`
-- `mycroft.mic.get_status`
-- `recognizer_loop:sleep`
-- `recognizer_loop:wake_up`
-- `recognizer_loop:state.get`
-- `recognizer_loop:state.set`
-
-### ovos-gui
-- `mycroft.gui_service.is_alive`
-- `mycroft.gui_service.is_ready`
-
-### ovos-audio
-- `speak`
-- `mycroft.audio.is_alive`
-- `mycroft.audio.is_ready`
-- `mycroft.audio.speak.status`
-
-#### OCP (OpenVoiceOS Common Play)
-- `ovos.common_play.play`
-- `ovos.common_play.status`
-- `ovos.common_play.player.status` (legacy OCP audio service; queried until flag day)
-- `ovos.common_play.track_info`
-- `ovos.common_play.get_track_length`
-- `ovos.common_play.get_track_position`
-- `ovos.common_play.playlist.queue`
-- `ovos.common_play.resume`
-- `ovos.common_play.pause`
-- `ovos.common_play.stop`
-- `ovos.common_play.previous`
-- `ovos.common_play.next`
-- `ovos.common_play.set_track_position`
-- `ovos.common_play.playlist.clear`
-- `ovos.common_play.shuffle.set`
-- `ovos.common_play.shuffle.unset`
-- `ovos.common_play.repeat.set`
-- `ovos.common_play.repeat.unset`
-
-### PHAL
-- `mycroft.PHAL.is_alive`
-- `mycroft.PHAL.is_ready`
-
-#### ovos-phal-plugin-alsa
-- `mycroft.volume.get`
-- `mycroft.volume.set`
-- `mycroft.volume.increase`
-- `mycroft.volume.decrease`
-- `mycroft.volume.mute`
-- `mycroft.volume.unmute`
-
-#### ovos-phal-plugin-system
-- `system.reboot`
-- `system.shutdown`
-- `system.mycroft.service.restart`
-- `system.ssh.status`
-- `system.ssh.enable`
-- `system.ssh.disable`
-
-### Security notes
-
-- This integration directly manipulates OpenVoiceOS state.
-- Proper permission management is critical for security.
-- Only connect trusted Home Assistant instances to your HiveMind hub.
-
-## Related Projects
-
-- [hivemind-homeassistant](https://github.com/JarbasHiveMind/hivemind-homeassistant) (this repo) lets HiveMind show up as a player in Home Assistant.
-- [hivemind-player-protocol](https://github.com/HiveMindInsiders/hivemind-player-protocol) turns any device into a standalone HiveMind OCP player.
-- [ovos-skill-music-assistant](https://github.com/HiveMindInsiders/ovos-skill-music-assistant) lets OVOS search media in Music Assistant sources.
-- [ovos-media-plugin-mass](https://github.com/HiveMindInsiders/ovos-media-plugin-mass) lets OVOS control Music Assistant players.
+| Page | What you get there |
+| :--- | :--- |
+| [Home](docs/index.md) | the path of a message and the pages |
+| [Setup](docs/setup.md) | the client, the installation and the first connection |
+| [Permissions](docs/permissions.md) | the admin client and the message types |
+| [Configuration](docs/configuration.md) | the fields of the form and the device types |
+| [Entities](docs/entities.md) | each entity and what it does |
+| [Troubleshooting](docs/troubleshooting.md) | errors and what to do |
+| [Contributing](docs/contributing.md) | the code, how to add an entity, the tests |
 
 ## License
 
