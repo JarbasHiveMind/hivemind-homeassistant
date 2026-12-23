@@ -33,7 +33,7 @@ DATA = {
 def test_wrong_password_bounds_handshake_and_closes(hass):
     """A never-completing handshake is refused promptly and closes the bus.
 
-    On v3 Noise a wrong password makes the hub close the socket cleanly, so the
+    On v3 Noise a wrong password makes the server close the socket cleanly, so the
     client never trips ``_auth_rejected`` and an unbounded wait would reconnect
     forever. ``_try_handshake`` must pass a bounded ``max_retries`` through
     ``connect()`` and tear the client down.

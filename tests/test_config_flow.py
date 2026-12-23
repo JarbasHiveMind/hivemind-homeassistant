@@ -59,7 +59,7 @@ async def test_bad_credentials_show_invalid_auth(hass):
     assert result["errors"] == {"base": "invalid_auth"}
 
 
-async def test_unreachable_hub_shows_cannot_connect(hass):
+async def test_unreachable_server_shows_cannot_connect(hass):
     result = await _submit(hass, raises=True)
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "cannot_connect"}
@@ -80,7 +80,7 @@ async def test_error_preserves_entered_values_except_password(hass):
     assert "password" not in suggested
 
 
-async def test_duplicate_hub_is_aborted(hass):
+async def test_duplicate_server_is_aborted(hass):
     MockConfigEntry(
         domain="hivemind",
         data=USER_INPUT,
@@ -103,7 +103,7 @@ PADDED_INPUT = {
 
 
 async def test_pasted_fields_are_trimmed_before_they_are_stored(hass):
-    """A key pasted with a trailing newline is stored as the hub holds it.
+    """A key pasted with a trailing newline is stored as the server holds it.
 
     hivemind-core compares access keys byte for byte, so an untrimmed paste is
     refused as an invalid api key while `list-clients` still prints it.

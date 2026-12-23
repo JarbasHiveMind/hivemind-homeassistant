@@ -1,6 +1,6 @@
 DOMAIN = "hivemind"
 
-# Reported to the hub as the satellite useragent. Bumped with manifest.json.
+# Reported to the server as the satellite useragent. Bumped with manifest.json.
 USER_AGENT = "HomeAssistant"
 
 DEVICE_TYPES = {

@@ -17,5 +17,5 @@ jobs:
           python-version: "3.15"
       # --pre: the hivemind-core stack hivescope pulls is still prerelease
       - run: pip install --pre -r requirements_test_e2e.txt
-      # Tier 2: the integration against a REAL loopback hivemind-core hub
+      # Tier 2: the integration against a REAL loopback hivemind-core server
       - run: pytest tests/e2e -o norecursedirs= -q

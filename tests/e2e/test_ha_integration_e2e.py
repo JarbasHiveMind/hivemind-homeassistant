@@ -1,17 +1,17 @@
 """REAL end-to-end test for the HiveMind Home Assistant integration.
 
-Drives the integration's *actual* code path against a *real* hivemind-core hub
+Drives the integration's *actual* code path against a *real* hivemind-core server
 running over a real localhost WebSocket (hivescope's loopback master). Nothing
 about the HiveMind connection is mocked: the integration builds its own
 ``HiveMessageBusClient``, performs the encrypted handshake, is admitted by the
-hub's deny-by-default ACL, and exchanges real messages.
+server's deny-by-default ACL, and exchanges real messages.
 
   Home Assistant config entry
     -> async_setup_entry -> get_bus -> HiveMessageBusClient.connect()  [WebSocket]
-    -> real hivemind-core hub: handshake, encryption, whitelist ACL
+    -> real hivemind-core server: handshake, encryption, whitelist ACL
     -> connection binary_sensor reports "on"
     -> notify.send_message -> emit("speak")                            [WebSocket]
-    -> hub admits it and injects it onto the agent bus
+    -> server admits it and injects it onto the agent bus
 """
 
 import threading
@@ -27,7 +27,7 @@ import custom_components.hivemind  # noqa: F401 - ensure HA can discover the int
 
 SAT_KEY = "ha-key"
 # poorman_handshake enforces a 40-bit password-strength floor; a weak password
-# makes the hub's handshake crash on every connect and the client reconnect
+# makes the server's handshake crash on every connect and the client reconnect
 # forever, so this must be a high-entropy passphrase like a real deployment uses.
 SAT_PASSWORD = "SAT-e2e-Xq7v-Long-Passphrase-2026-hivemind"
 # the message types the integration actually emits that we assert on
@@ -65,7 +65,7 @@ async def _wait_handshake(hass, bus, timeout=15):
 
 @pytest.mark.timeout(120)
 @pytest.mark.asyncio
-async def test_integration_connects_to_real_hub_and_speaks(hass, socket_enabled):
+async def test_integration_connects_to_real_server_and_speaks(hass, socket_enabled):
     # register core services (homeassistant.update_entity, button.press, ...)
     await async_setup_component(hass, "homeassistant", {})
     await async_setup_component(hass, "button", {})
@@ -96,13 +96,13 @@ async def test_integration_connects_to_real_hub_and_speaks(hass, socket_enabled)
 
         bus = entry.runtime_data.bus
         await _wait_handshake(hass, bus)
-        assert bus.handshake_event.is_set(), "integration never handshook with the hub"
+        assert bus.handshake_event.is_set(), "integration never handshook with the server"
 
-        # the hub registers the peer just after the handshake; poll briefly
+        # the server registers the peer just after the handshake; poll briefly
         deadline = time.monotonic() + 10
         while not master.connected_peers() and time.monotonic() < deadline:
             await hass.async_add_executor_job(time.sleep, 0.1)
-        assert len(master.connected_peers()) == 1, "hub did not see the satellite"
+        assert len(master.connected_peers()) == 1, "server did not see the satellite"
 
         # the connection binary_sensor reflects the real connection
         conn = next(
@@ -114,8 +114,8 @@ async def test_integration_connects_to_real_hub_and_speaks(hass, socket_enabled)
         )
         assert hass.states.get(conn).state == "on"
 
-        # outbound: pressing the Stop button really crosses the hub to its
-        # agent bus (a full HA-service -> entity -> WebSocket -> hub round-trip)
+        # outbound: pressing the Stop button really crosses the server to its
+        # agent bus (a full HA-service -> entity -> WebSocket -> server round-trip)
         stop_id = next(
             e for e in hass.states.async_entity_ids("button") if "stop" in e
         )

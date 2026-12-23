@@ -28,7 +28,7 @@ HIVEMIND_SCHEMA = {
 
 
 # Fields that are pasted, never typed from memory, and whose stored value must
-# match a hub record byte for byte. The password is deliberately absent: a
+# match a server record byte for byte. The password is deliberately absent: a
 # password may legitimately end in a space, and silently changing a credential
 # is worse than a refused connection the operator can see.
 _TRIMMED_FIELDS = ("access_key", "host", "site_id", "name")
@@ -40,10 +40,10 @@ def _trim_pasted_fields(user_input: dict[str, Any]) -> dict[str, Any]:
     hivemind-core looks an access key up byte for byte
     (``db.get_client_by_api_key``). A key copied out of ``hivemind-core
     list-clients`` and pasted into this form often carries a trailing space or
-    a newline, and the hub then answers "Client provided an invalid api key"
+    a newline, and the server then answers "Client provided an invalid api key"
     for a key the same ``list-clients`` still prints — the operator has no way
     to see the difference. Trimming at the point of entry is what keeps the
-    stored key the one the hub holds.
+    stored key the one the server holds.
 
     It runs before the duplicate check and before validation, so the
     duplicate guard and the identity file (which is keyed by the access key)
@@ -58,12 +58,12 @@ def _trim_pasted_fields(user_input: dict[str, Any]) -> dict[str, Any]:
 
 
 def _try_handshake(data: dict, identity_file: str) -> str | None:
-    """Open a validation connection to the hub and report whether it handshakes.
+    """Open a validation connection to the server and report whether it handshakes.
 
     Runs in an executor (socket + file I/O). It uses the *same* persistent
     identity the entry will use at runtime, so the Noise static key validated
     here is the one that actually runs — a throwaway key would be pinned by the
-    hub and lock the real connection out.
+    server and lock the real connection out.
 
     Returns None on a completed handshake, or the error key: "weak_password" if
     the server says so, "invalid_auth" if it refused the access key, or greeted
@@ -98,7 +98,7 @@ def _try_handshake(data: dict, identity_file: str) -> str | None:
 
 
 async def validate_connection(hass: HomeAssistant, data: dict) -> str | None:
-    """Validate the hub connection. Returns an error key, or None on success."""
+    """Validate the server connection. Returns an error key, or None on success."""
     identity_file = _identity_path(hass, data["access_key"])
     try:
         return await hass.async_add_executor_job(_try_handshake, data, identity_file)
